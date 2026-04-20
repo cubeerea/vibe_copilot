@@ -169,10 +169,18 @@
 | DIST-05 | Phase 6 | Pending |
 
 **Coverage:**
-- v1 requirements: 47 total
-- Mapped to phases: 47
+- v1 requirements: 52 total (DAEM 7 + METR 8 + HUD 6 + ALRT 6 + COMP 12 + AST 5 + SKIL 3 + DIST 5)
+- Mapped to phases: 52
 - Unmapped: 0 ✓
+
+**Per-phase counts:**
+- Phase 1 (Daemon Foundation): 11 requirements
+- Phase 2 (MCP + Skill): 5 requirements
+- Phase 3 (Tauri HUD + Alerts): 13 requirements
+- Phase 4 (Compact Orchestrator): 13 requirements
+- Phase 5 (AST Pruning): 5 requirements
+- Phase 6 (Distribution): 5 requirements
 
 ---
 *Requirements defined: 2026-04-19*
-*Last updated: 2026-04-19 after initial definition*
+*Last updated: 2026-04-19 after roadmap creation — coverage count corrected to 52*
