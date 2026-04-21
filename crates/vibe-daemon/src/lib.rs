@@ -12,4 +12,5 @@ pub mod metrics;
 pub mod registry;
 pub mod session;
 
+pub use dump::run_dump;
 pub use hooks::server::{daemon_socket_fs_path, run_ingress};

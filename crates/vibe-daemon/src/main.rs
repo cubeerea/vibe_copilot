@@ -50,7 +50,7 @@ async fn main() -> anyhow::Result<()> {
             vibe_daemon::run_ingress(registry_arc).await?;
         }
         Commands::Dump { session_id } => {
-            tracing::info!(%session_id, "dump (Wave 4)");
+            vibe_daemon::run_dump(&session_id).await?;
         }
     }
     Ok(())

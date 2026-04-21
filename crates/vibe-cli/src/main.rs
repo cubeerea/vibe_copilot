@@ -42,8 +42,7 @@ async fn main() -> anyhow::Result<()> {
             Ok(())
         }
         Commands::Dump { session_id } => {
-            // Wave 4: vibe_daemon::run_dump(&session_id).await
-            tracing::info!(%session_id, "dump stub (Wave 4)");
+            vibe_daemon::run_dump(&session_id).await?;
             Ok(())
         }
         Commands::StatusBridge => {

@@ -4,6 +4,7 @@
 //! Incoming frames are length-prefixed JSON (LengthDelimitedCodec).
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use futures::{SinkExt, StreamExt};
 use interprocess::local_socket::{tokio::prelude::*, GenericFilePath, ListenerOptions, ToFsName};
@@ -97,10 +98,42 @@ async fn handle_connection(
                     return Ok(());
                 }
                 vibe_ipc::DaemonRequest::SubscribeDump { session_id } => {
-                    // Wave 4: will stream snapshots. For now just ack.
-                    tracing::debug!(%session_id, "SubscribeDump (Wave 4)");
-                    let ack = serde_json::to_vec(&vibe_ipc::DaemonResponse::Ack)?;
-                    framed.send(bytes::Bytes::from(ack)).await?;
+                    // Stream snapshots every DUMP_INTERVAL_MS until connection closes.
+                    // FIX: clone sender while holding lock, release lock BEFORE awaiting.
+                    // Holding Mutex<RegistryHandle> across .await deadlocks under concurrent
+                    // hook ingress (hook handler also needs the registry lock).
+                    let interval_ms: u64 = std::env::var("DUMP_INTERVAL_MS")
+                        .ok()
+                        .and_then(|v| v.parse().ok())
+                        .unwrap_or(500);
+
+                    loop {
+                        tokio::time::sleep(Duration::from_millis(interval_ms)).await;
+
+                        let sender = {
+                            let reg = registry.lock().await;
+                            reg.registry.get(&session_id).map(|s| s.clone())
+                        };
+                        let snapshot = if let Some(sender) = sender {
+                            let (tx, rx) = tokio::sync::oneshot::channel();
+                            let _ = sender.send(crate::session::SessionEvent::DumpRequest(tx)).await;
+                            rx.await.ok()
+                        } else {
+                            None
+                        };
+
+                        let resp = match snapshot {
+                            Some(snap) => vibe_ipc::DaemonResponse::Snapshot(snap),
+                            None => vibe_ipc::DaemonResponse::Error {
+                                message: format!("session {} not found", session_id),
+                            },
+                        };
+
+                        let resp_bytes = serde_json::to_vec(&resp)?;
+                        if framed.send(bytes::Bytes::from(resp_bytes)).await.is_err() {
+                            break; // Client disconnected
+                        }
+                    }
                     return Ok(());
                 }
                 vibe_ipc::DaemonRequest::Ping => {
@@ -174,7 +207,13 @@ pub fn daemon_socket_path() -> anyhow::Result<interprocess::local_socket::Name<'
 }
 
 /// Returns the filesystem path to the daemon UDS socket.
+/// Checks `VIBE_SOCKET_PATH` env var first — allows tests to override the default
+/// path so they don't collide with the user's live daemon socket.
 pub fn daemon_socket_fs_path() -> anyhow::Result<std::path::PathBuf> {
+    // Allow override for tests (avoids colliding with the user's live daemon socket)
+    if let Ok(path) = std::env::var("VIBE_SOCKET_PATH") {
+        return Ok(std::path::PathBuf::from(path));
+    }
     let dirs = directories::UserDirs::new()
         .ok_or_else(|| anyhow::anyhow!("cannot determine home directory"))?;
     Ok(dirs.home_dir().join(".vibe-copilot/daemon.sock"))

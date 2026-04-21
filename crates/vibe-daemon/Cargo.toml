@@ -40,4 +40,8 @@ bytes = { workspace = true }
 assert-json-diff = { workspace = true }
 tempfile = { workspace = true }
 rstest = { workspace = true }
-tokio = { version = "1", features = ["full", "test-util"] }
+tokio = { version = "1", features = ["full", "test-util", "process"] }
+bytes = { workspace = true }
+vibe-ipc = { workspace = true }
+vibe-core = { workspace = true }
+interprocess = { workspace = true }
