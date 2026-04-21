@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 01-daemon-foundation/01-02-PLAN.md
-last_updated: "2026-04-21T21:00:00.000Z"
-last_activity: 2026-04-21 — Wave 2 complete (UDS ingress + session registry + hook parsing + actor model)
+stopped_at: Completed 01-daemon-foundation/01-03-PLAN.md
+last_updated: "2026-04-21T22:00:00.000Z"
+last_activity: 2026-04-21 — Wave 3 complete (JSONL tailer + metrics computation + status-bridge forwarding)
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 4
-  completed_plans: 2
-  percent: 50
+  completed_plans: 3
+  percent: 75
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-04-19)
 ## Current Position
 
 Phase: 1 of 6 (Daemon Foundation)
-Plan: 2 of 4 in current phase
+Plan: 3 of 4 in current phase
 Status: In progress
-Last activity: 2026-04-21 — Wave 2 complete (UDS ingress + session registry + hook parsing + actor model)
+Last activity: 2026-04-21 — Wave 3 complete (JSONL tailer + metrics computation + status-bridge forwarding)
 
-Progress: [█████░░░░░] 50%
+Progress: [███████░░░] 75%
 
 ## Performance Metrics
 
@@ -68,6 +68,9 @@ Recent decisions affecting current work:
 - [Phase 01-daemon-foundation]: DaemonRequest includes StatusBridge variant for vibe-cli status-bridge command (Wave 3 wire protocol)
 - [Phase 01-daemon-foundation P02]: HookPayload::hook_event_name must be #[serde(skip_deserializing)] — serde flatten+internal-tag both consume the same JSON key, causing "missing field" on deserialization; actual event type always available via payload.specific
 - [Phase 01-daemon-foundation P02]: RegistryHandle uses Arc<Mutex<RegistryHandle>> for get_or_spawn mutation safety; JoinSet tracks actor handles to prevent task leaks on shutdown
+- [Phase 01-daemon-foundation P03]: Ingress handler parses DaemonRequest first, falls back to raw HookPayload — cleaner than relying on parse-failure ordering
+- [Phase 01-daemon-foundation P03]: spawn_jsonl_tailer drives notify events in dedicated std::thread (not tokio) to avoid mixed runtime contexts with notify-debouncer-mini
+- [Phase 01-daemon-foundation P03]: StatusBridge handler sends Ack and returns immediately; connection closes naturally without needing explicit close
 
 ### Pending Todos
 
@@ -82,6 +85,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-21T21:00:00.000Z
-Stopped at: Completed 01-daemon-foundation/01-02-PLAN.md
+Last session: 2026-04-21T22:00:00.000Z
+Stopped at: Completed 01-daemon-foundation/01-03-PLAN.md
 Resume file: None
