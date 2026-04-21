@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 01-daemon-foundation/01-03-PLAN.md
-last_updated: "2026-04-21T22:00:00.000Z"
-last_activity: 2026-04-21 — Wave 3 complete (JSONL tailer + metrics computation + status-bridge forwarding)
+stopped_at: Completed 01-daemon-foundation/01-04-PLAN.md
+last_updated: "2026-04-21T23:00:00.000Z"
+last_activity: 2026-04-21 — Wave 4 complete (dump CLI + e2e integration tests) — Phase 1 COMPLETE
 progress:
   total_phases: 6
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
-  completed_plans: 3
-  percent: 75
+  completed_plans: 4
+  percent: 16
 ---
 
 # Project State
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-04-19)
 
 ## Current Position
 
-Phase: 1 of 6 (Daemon Foundation)
-Plan: 3 of 4 in current phase
-Status: In progress
-Last activity: 2026-04-21 — Wave 3 complete (JSONL tailer + metrics computation + status-bridge forwarding)
+Phase: 1 of 6 (Daemon Foundation) — COMPLETE
+Plan: 4 of 4 in current phase (all done)
+Status: Phase 1 complete — ready for Phase 2 (MCP Server)
+Last activity: 2026-04-21 — Wave 4 complete (dump CLI + e2e integration tests)
 
-Progress: [███████░░░] 75%
+Progress: [██░░░░░░░░] 16% (Phase 1 complete)
 
 ## Performance Metrics
 
@@ -71,6 +71,9 @@ Recent decisions affecting current work:
 - [Phase 01-daemon-foundation P03]: Ingress handler parses DaemonRequest first, falls back to raw HookPayload — cleaner than relying on parse-failure ordering
 - [Phase 01-daemon-foundation P03]: spawn_jsonl_tailer drives notify events in dedicated std::thread (not tokio) to avoid mixed runtime contexts with notify-debouncer-mini
 - [Phase 01-daemon-foundation P03]: StatusBridge handler sends Ack and returns immediately; connection closes naturally without needing explicit close
+- [Phase 01-daemon-foundation P04]: SubscribeDump handler clones ActorHandle while holding Mutex, releases lock before awaiting oneshot — prevents deadlock under concurrent hook ingress
+- [Phase 01-daemon-foundation P04]: VIBE_SOCKET_PATH env var overrides default socket path for e2e test isolation
+- [Phase 01-daemon-foundation P04]: DUMP_INTERVAL_MS env var (default 500ms) allows tests to set 100ms for fast snapshot delivery
 
 ### Pending Todos
 
