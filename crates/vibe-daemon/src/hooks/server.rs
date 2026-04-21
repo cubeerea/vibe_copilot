@@ -116,7 +116,9 @@ async fn handle_connection(
                         };
                         let snapshot = if let Some(sender) = sender {
                             let (tx, rx) = tokio::sync::oneshot::channel();
-                            let _ = sender.send(crate::session::SessionEvent::DumpRequest(tx)).await;
+                            let _ = sender
+                                .send(crate::session::SessionEvent::DumpRequest(tx))
+                                .await;
                             rx.await.ok()
                         } else {
                             None

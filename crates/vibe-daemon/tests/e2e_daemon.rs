@@ -58,21 +58,31 @@ impl TestDaemon {
             socket_path.display()
         );
 
-        Self { proc, socket_path, _tmpdir: tmpdir }
+        Self {
+            proc,
+            socket_path,
+            _tmpdir: tmpdir,
+        }
     }
 
     async fn send_hook(&self, payload_json: &str) -> anyhow::Result<()> {
-        let name = self.socket_path.clone()
+        let name = self
+            .socket_path
+            .clone()
             .to_fs_name::<GenericFilePath>()?
             .into_owned();
         let stream = interprocess::local_socket::tokio::Stream::connect(name).await?;
         let mut framed = Framed::new(stream, LengthDelimitedCodec::new());
-        framed.send(Bytes::copy_from_slice(payload_json.as_bytes())).await?;
+        framed
+            .send(Bytes::copy_from_slice(payload_json.as_bytes()))
+            .await?;
         Ok(())
     }
 
     async fn get_snapshot(&self, session_id: Uuid) -> anyhow::Result<vibe_core::SessionSnapshot> {
-        let name = self.socket_path.clone()
+        let name = self
+            .socket_path
+            .clone()
             .to_fs_name::<GenericFilePath>()?
             .into_owned();
         let stream = interprocess::local_socket::tokio::Stream::connect(name).await?;
@@ -118,10 +128,18 @@ impl TestDaemon {
 #[tokio::test]
 async fn e2e_daemon_starts_and_accepts_connections() {
     let daemon = TestDaemon::spawn().await;
-    assert!(daemon.socket_path.exists(), "socket must exist after daemon start");
+    assert!(
+        daemon.socket_path.exists(),
+        "socket must exist after daemon start"
+    );
 
     // Ping the daemon
-    let name = daemon.socket_path.clone().to_fs_name::<GenericFilePath>().unwrap().into_owned();
+    let name = daemon
+        .socket_path
+        .clone()
+        .to_fs_name::<GenericFilePath>()
+        .unwrap()
+        .into_owned();
     let stream = interprocess::local_socket::tokio::Stream::connect(name)
         .await
         .expect("should connect");
@@ -155,7 +173,10 @@ async fn e2e_session_start_hook_creates_session() {
     })
     .to_string();
 
-    daemon.send_hook(&hook_json).await.expect("send SessionStart");
+    daemon
+        .send_hook(&hook_json)
+        .await
+        .expect("send SessionStart");
 
     // Small delay for actor to process the event
     tokio::time::sleep(Duration::from_millis(150)).await;
@@ -173,7 +194,10 @@ async fn e2e_pre_post_tool_use_pair() {
     let tool_use_id = "toolu_e2e_001";
 
     // SessionStart
-    daemon.send_hook(&make_session_start_json(session_id)).await.unwrap();
+    daemon
+        .send_hook(&make_session_start_json(session_id))
+        .await
+        .unwrap();
 
     // PreToolUse
     let pre_json = serde_json::json!({
@@ -185,13 +209,20 @@ async fn e2e_pre_post_tool_use_pair() {
         "tool_name": "Bash",
         "tool_input": {"command": "ls"},
         "tool_use_id": tool_use_id
-    }).to_string();
+    })
+    .to_string();
     daemon.send_hook(&pre_json).await.unwrap();
     tokio::time::sleep(Duration::from_millis(100)).await;
 
     let snap_during = daemon.get_snapshot(session_id).await.unwrap();
-    assert_eq!(snap_during.metrics.active_tool_calls, 1, "active_tool_calls should be 1 after PreToolUse");
-    assert_eq!(snap_during.metrics.active_tool.as_ref().unwrap().name, "Bash");
+    assert_eq!(
+        snap_during.metrics.active_tool_calls, 1,
+        "active_tool_calls should be 1 after PreToolUse"
+    );
+    assert_eq!(
+        snap_during.metrics.active_tool.as_ref().unwrap().name,
+        "Bash"
+    );
 
     // PostToolUse
     let post_json = serde_json::json!({
@@ -204,13 +235,20 @@ async fn e2e_pre_post_tool_use_pair() {
         "tool_input": {"command": "ls"},
         "tool_response": {"output": "file.txt"},
         "tool_use_id": tool_use_id
-    }).to_string();
+    })
+    .to_string();
     daemon.send_hook(&post_json).await.unwrap();
     tokio::time::sleep(Duration::from_millis(100)).await;
 
     let snap_after = daemon.get_snapshot(session_id).await.unwrap();
-    assert_eq!(snap_after.metrics.active_tool_calls, 0, "active_tool_calls should be 0 after PostToolUse");
-    assert!(snap_after.metrics.active_tool.is_none(), "active_tool cleared after PostToolUse");
+    assert_eq!(
+        snap_after.metrics.active_tool_calls, 0,
+        "active_tool_calls should be 0 after PostToolUse"
+    );
+    assert!(
+        snap_after.metrics.active_tool.is_none(),
+        "active_tool cleared after PostToolUse"
+    );
 }
 
 /// DAEM-03: Two sessions with distinct IDs are isolated (no cross-talk).
@@ -221,8 +259,14 @@ async fn e2e_two_sessions_are_isolated() {
     let sid_b = Uuid::new_v4();
 
     // Start both sessions
-    daemon.send_hook(&make_session_start_json(sid_a)).await.unwrap();
-    daemon.send_hook(&make_session_start_json(sid_b)).await.unwrap();
+    daemon
+        .send_hook(&make_session_start_json(sid_a))
+        .await
+        .unwrap();
+    daemon
+        .send_hook(&make_session_start_json(sid_b))
+        .await
+        .unwrap();
 
     // Send PreToolUse to session A only
     let pre_json = serde_json::json!({
@@ -234,14 +278,18 @@ async fn e2e_two_sessions_are_isolated() {
         "tool_name": "Read",
         "tool_input": {},
         "tool_use_id": "toolu_isolation"
-    }).to_string();
+    })
+    .to_string();
     daemon.send_hook(&pre_json).await.unwrap();
     tokio::time::sleep(Duration::from_millis(150)).await;
 
     let snap_a = daemon.get_snapshot(sid_a).await.unwrap();
     let snap_b = daemon.get_snapshot(sid_b).await.unwrap();
 
-    assert_eq!(snap_a.metrics.active_tool_calls, 1, "session A has active tool call");
+    assert_eq!(
+        snap_a.metrics.active_tool_calls, 1,
+        "session A has active tool call"
+    );
     assert_eq!(snap_b.metrics.active_tool_calls, 0, "session B unaffected");
 }
 
@@ -271,7 +319,10 @@ async fn e2e_stale_socket_cleaned_up() {
     while std::time::Instant::now() < deadline {
         // Try connecting — if it accepts connections, the stale file was replaced
         if let Ok(name) = socket_path.clone().to_fs_name::<GenericFilePath>() {
-            if interprocess::local_socket::tokio::Stream::connect(name.into_owned()).await.is_ok() {
+            if interprocess::local_socket::tokio::Stream::connect(name.into_owned())
+                .await
+                .is_ok()
+            {
                 rebound = true;
                 break;
             }
@@ -279,7 +330,10 @@ async fn e2e_stale_socket_cleaned_up() {
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
     let _ = proc.start_kill();
-    assert!(rebound, "daemon did not rebind within 2s (stale socket not cleaned)");
+    assert!(
+        rebound,
+        "daemon did not rebind within 2s (stale socket not cleaned)"
+    );
 }
 
 /// DAEM-06: Daemon survives session end (hook stream stops) and attaches to a new session.
@@ -288,7 +342,10 @@ async fn e2e_daemon_survives_session_end_and_new_session() {
     let daemon = TestDaemon::spawn().await;
 
     let sid_first = Uuid::new_v4();
-    daemon.send_hook(&make_session_start_json(sid_first)).await.unwrap();
+    daemon
+        .send_hook(&make_session_start_json(sid_first))
+        .await
+        .unwrap();
     tokio::time::sleep(Duration::from_millis(100)).await;
 
     let snap1 = daemon.get_snapshot(sid_first).await.unwrap();
@@ -300,15 +357,24 @@ async fn e2e_daemon_survives_session_end_and_new_session() {
 
     // Start a new session
     let sid_second = Uuid::new_v4();
-    daemon.send_hook(&make_session_start_json(sid_second)).await.unwrap();
+    daemon
+        .send_hook(&make_session_start_json(sid_second))
+        .await
+        .unwrap();
     tokio::time::sleep(Duration::from_millis(100)).await;
 
     let snap2 = daemon.get_snapshot(sid_second).await.unwrap();
-    assert_eq!(snap2.session_id, sid_second, "new session registered correctly");
+    assert_eq!(
+        snap2.session_id, sid_second,
+        "new session registered correctly"
+    );
 
     // First session still queryable (actor stays warm)
     let snap1_again = daemon.get_snapshot(sid_first).await.unwrap();
-    assert_eq!(snap1_again.session_id, sid_first, "first session still accessible");
+    assert_eq!(
+        snap1_again.session_id, sid_first,
+        "first session still accessible"
+    );
 }
 
 // ---- Helpers ----
@@ -322,5 +388,6 @@ fn make_session_start_json(session_id: Uuid) -> String {
         "hook_event_name": "SessionStart",
         "source": "startup",
         "model": "claude-sonnet-4-6"
-    }).to_string()
+    })
+    .to_string()
 }
