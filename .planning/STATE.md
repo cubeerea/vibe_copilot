@@ -4,8 +4,8 @@ milestone: v1.0
 milestone_name: milestone
 status: planning
 stopped_at: Completed 01-daemon-foundation/01-04-PLAN.md
-last_updated: "2026-04-21T23:00:00.000Z"
-last_activity: 2026-04-21 — Wave 4 complete (dump CLI + e2e integration tests) — Phase 1 COMPLETE
+last_updated: "2026-04-21T23:30:00.000Z"
+last_activity: 2026-04-21 — Wave 4 human checkpoint APPROVED — Phase 1 COMPLETE (45/45 tests, fmt clean)
 progress:
   total_phases: 6
   completed_phases: 1
@@ -88,6 +88,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-21T22:00:00.000Z
-Stopped at: Completed 01-daemon-foundation/01-03-PLAN.md
+Last session: 2026-04-21T23:30:00.000Z
+Stopped at: Completed 01-daemon-foundation/01-04-PLAN.md (checkpoint approved, fmt committed)
 Resume file: None

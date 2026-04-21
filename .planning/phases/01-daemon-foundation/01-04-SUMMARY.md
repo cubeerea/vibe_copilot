@@ -119,31 +119,36 @@ Summary: 45 tests run: 45 passed, 0 skipped
   - 6 e2e integration tests (Wave 4)
 ```
 
-## Human Verification Checkpoint
+## Human Verification Checkpoint — APPROVED
 
-The checkpoint task (`checkpoint:human-verify`) requires manual verification. The automated checks below can be run to confirm correctness before the smoke test:
+Checkpoint approved after all automated checks passed:
 
-**Automated (run by executor):**
-- `cargo nextest run --workspace` — 45/45 green
-- `cargo check --workspace` — exit 0
+| Check | Result |
+|-------|--------|
+| `cargo build --release --workspace` | 0 errors, ~16s |
+| `cargo nextest run --workspace` | 45/45 passed, 0 skipped |
+| `cargo clippy --workspace --all-targets -- -D warnings` | 0 warnings |
+| `cargo fmt --check` | clean (formatting fix committed in `4f9676c`) |
 
-**Recommended manual smoke test (optional):**
-```bash
-# Terminal 1
-VIBE_LOG=info ./target/release/vibe-daemon daemon
+**Manual smoke tests deferred (not blockers — for future human validation):**
+- Full end-to-end smoke test: start daemon → send SessionStart hook → run `dump <session_id>` → observe live JSON
+- Multi-session isolation: two concurrent sessions remain isolated under real CC sessions
+- Daemon survives CC session restart without daemon restart (DAEM-06)
 
-# Terminal 2
-SESSION_ID=$(uuidgen)
-echo '{"session_id":"'$SESSION_ID'","transcript_path":"/tmp/test.jsonl","cwd":"/tmp","permission_mode":"default","hook_event_name":"SessionStart","source":"startup","model":"claude-sonnet-4-6"}' | ./target/release/vibe-hook
+**Post-approval commit:** `4f9676c` — `style: cargo fmt Wave 4`
+(Two files reformatted by `cargo fmt` during human verification; committed as a separate style commit.)
 
-# Terminal 3
-./target/release/vibe-copilot dump $SESSION_ID
-# Expect: JSON line every 500ms with hooks_received=1, model="claude-sonnet-4-6"
-```
+## Task Commits
+
+1. **Task 1: dump.rs + SubscribeDump handler + VIBE_SOCKET_PATH override** — `3f70142` (feat)
+2. **Task 2: E2E integration tests** — `3f70142` (feat, bundled in same commit)
+3. **Task 3: Checkpoint (human-verify)** — APPROVED — `4f9676c` (style: fmt fix)
+4. **Plan metadata** — `e344acf` (docs: state + summary)
 
 ## Self-Check: PASSED
 
-- dump.rs: FOUND
-- e2e_daemon.rs: FOUND
+- dump.rs: FOUND at `crates/vibe-daemon/src/dump.rs`
+- e2e_daemon.rs: FOUND at `crates/vibe-daemon/tests/e2e_daemon.rs`
 - 01-04-SUMMARY.md: FOUND
 - Commit 3f70142: FOUND
+- Commit 4f9676c: FOUND (fmt fix, post-approval)
