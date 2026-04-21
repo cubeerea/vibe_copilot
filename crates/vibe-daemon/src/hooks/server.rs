@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use futures::StreamExt;
+use futures::{SinkExt, StreamExt};
 use interprocess::local_socket::{tokio::prelude::*, GenericFilePath, ListenerOptions, ToFsName};
 use tokio::sync::Mutex;
 use tokio_util::codec::{Framed, LengthDelimitedCodec};
@@ -59,7 +59,60 @@ async fn handle_connection(
     while let Some(result) = framed.next().await {
         let frame = result?;
 
-        // Parse as HookPayload JSON (vibe-hook sends raw HookPayload frames)
+        // First try as a DaemonRequest (covers StatusBridge, SubscribeDump, Ping, Hook wrapper)
+        if let Ok(req) = serde_json::from_slice::<vibe_ipc::DaemonRequest>(&frame) {
+            match req {
+                vibe_ipc::DaemonRequest::Hook(payload) => {
+                    let session_id = payload.session_id;
+                    let sender = {
+                        let mut reg = registry.lock().await;
+                        reg.get_or_spawn(session_id)
+                    };
+                    if sender.send(SessionEvent::Hook(payload)).await.is_err() {
+                        tracing::warn!(%session_id, "session actor gone; dropping hook");
+                    }
+                }
+                vibe_ipc::DaemonRequest::StatusBridge {
+                    session_id,
+                    session_usage_pct,
+                    weekly_rate_limit_pct,
+                    context_window_used_pct,
+                } => {
+                    // Route status update to the session actor (if known)
+                    let sender = {
+                        let reg = registry.lock().await;
+                        reg.registry.get(&session_id).map(|s| s.clone())
+                    };
+                    if let Some(sender) = sender {
+                        let update = crate::session::StatusUpdate {
+                            session_usage_pct,
+                            weekly_rate_limit_pct,
+                            context_window_used_pct,
+                        };
+                        let _ = sender.try_send(SessionEvent::StatusPoll(update));
+                    }
+                    // Ack back to status-bridge (connection closes after this)
+                    let ack = serde_json::to_vec(&vibe_ipc::DaemonResponse::Ack)?;
+                    framed.send(bytes::Bytes::from(ack)).await?;
+                    return Ok(());
+                }
+                vibe_ipc::DaemonRequest::SubscribeDump { session_id } => {
+                    // Wave 4: will stream snapshots. For now just ack.
+                    tracing::debug!(%session_id, "SubscribeDump (Wave 4)");
+                    let ack = serde_json::to_vec(&vibe_ipc::DaemonResponse::Ack)?;
+                    framed.send(bytes::Bytes::from(ack)).await?;
+                    return Ok(());
+                }
+                vibe_ipc::DaemonRequest::Ping => {
+                    let ack = serde_json::to_vec(&vibe_ipc::DaemonResponse::Ack)?;
+                    framed.send(bytes::Bytes::from(ack)).await?;
+                    return Ok(());
+                }
+            }
+            continue;
+        }
+
+        // Fallback: try as raw HookPayload JSON (vibe-hook sends raw HookPayload frames)
         match crate::hooks::parse_hook_payload(&frame) {
             Ok(payload) => {
                 let session_id = payload.session_id;
@@ -73,9 +126,8 @@ async fn handle_connection(
                 }
             }
             Err(e) => {
-                // Try as DaemonRequest (SubscribeDump, Ping) — Phase 4 handles this fully
-                // For now: log parse failure and continue (never crash ingress loop)
-                tracing::warn!(error = %e, frame_len = frame.len(), "hook parse failed; skipping frame");
+                // Unknown frame format — log and continue (never crash ingress loop)
+                tracing::warn!(error = %e, frame_len = frame.len(), "frame parse failed; skipping");
             }
         }
     }

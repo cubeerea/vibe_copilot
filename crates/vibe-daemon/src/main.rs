@@ -37,9 +37,17 @@ async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
     match cli.command {
         Commands::Daemon => {
-            let registry = Arc::new(Mutex::new(vibe_daemon::registry::RegistryHandle::new()));
-            tracing::info!("starting vibe-daemon");
-            vibe_daemon::run_ingress(registry).await?;
+            let registry_handle = vibe_daemon::registry::RegistryHandle::new();
+            let registry = registry_handle.registry.clone();
+            let registry_arc = Arc::new(Mutex::new(registry_handle));
+
+            // Spawn JSONL tailer (background OS thread, 100ms debounce)
+            vibe_daemon::jsonl::tailer::spawn_jsonl_tailer(registry.clone())?;
+
+            tracing::info!("vibe-daemon running (UDS + JSONL tailer active)");
+
+            // Run UDS ingress (blocks until error or shutdown)
+            vibe_daemon::run_ingress(registry_arc).await?;
         }
         Commands::Dump { session_id } => {
             tracing::info!(%session_id, "dump (Wave 4)");

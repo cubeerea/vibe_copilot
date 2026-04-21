@@ -13,6 +13,10 @@ vibe-core = { workspace = true }
 vibe-ipc = { workspace = true }
 vibe-daemon = { workspace = true }
 tokio = { workspace = true }
+tokio-util = { workspace = true }
+futures = { workspace = true }
+interprocess = { workspace = true }
+bytes = { workspace = true }
 clap = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
