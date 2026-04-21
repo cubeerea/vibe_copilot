@@ -33,13 +33,21 @@ pub struct HookPayload {
     pub transcript_path: String,
     pub cwd: String,
     pub permission_mode: String,
+    /// Mirrors the discriminant of `specific`. Populated at construction time.
+    /// Skip deserialization: the `hook_event_name` tag is consumed by the
+    /// flattened `HookSpecific` internally-tagged enum, so reading it here
+    /// would fail. Callers that need the event type should match on `specific`.
+    #[serde(skip_deserializing)]
     pub hook_event_name: HookEventName,
     #[serde(flatten)]
     pub specific: HookSpecific,
 }
 
-#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, Copy, Default, serde::Serialize, serde::Deserialize)]
 pub enum HookEventName {
+    /// Default variant used when HookPayload is deserialized (actual event type
+    /// is always available via `specific`).
+    #[default]
     #[serde(rename = "SessionStart")]
     SessionStart,
     #[serde(rename = "UserPromptSubmit")]

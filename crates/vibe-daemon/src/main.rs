@@ -2,6 +2,8 @@
 //! Subcommands: daemon (start), dump (query live state).
 
 use clap::{Parser, Subcommand};
+use std::sync::Arc;
+use tokio::sync::Mutex;
 
 #[derive(Parser)]
 #[command(name = "vibe-daemon", version, about = "Vibe Copilot daemon")]
@@ -35,14 +37,13 @@ async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
     match cli.command {
         Commands::Daemon => {
-            tracing::info!("vibe-daemon starting (Wave 2 wires the real impl)");
-            // TODO Wave 2: run_daemon().await
-            Ok(())
+            let registry = Arc::new(Mutex::new(vibe_daemon::registry::RegistryHandle::new()));
+            tracing::info!("starting vibe-daemon");
+            vibe_daemon::run_ingress(registry).await?;
         }
         Commands::Dump { session_id } => {
-            tracing::info!(%session_id, "dump requested (Wave 4 wires the real impl)");
-            // TODO Wave 4: run_dump(&session_id).await
-            Ok(())
+            tracing::info!(%session_id, "dump (Wave 4)");
         }
     }
+    Ok(())
 }
