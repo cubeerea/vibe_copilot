@@ -1,0 +1,67 @@
+[workspace]
+resolver = "2"
+members = ["crates/vibe-core", "crates/vibe-ipc", "crates/vibe-hook", "crates/vibe-daemon", "crates/vibe-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Vibe Copilot Contributors"]
+
+[workspace.dependencies]
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["codec"] }
+futures = "0.3"
+
+# IPC
+interprocess = { version = "2.4.2", features = ["tokio"] }
+
+# File watching
+notify = "6.1"
+notify-debouncer-mini = "0.4"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Identifiers + time
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+
+# Concurrency
+dashmap = "6"
+
+# CLI
+clap = { version = "4.5", features = ["derive"] }
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+tracing-appender = "0.2"
+
+# Errors
+thiserror = "1"
+anyhow = "1"
+
+# Config / paths
+directories = "5"
+toml = "0.8"
+
+# Bytes
+bytes = "1"
+
+# Internal crates
+vibe-core = { path = "crates/vibe-core" }
+vibe-ipc = { path = "crates/vibe-ipc" }
+vibe-daemon = { path = "crates/vibe-daemon" }
+
+# Dev-only
+assert-json-diff = "2"
+tempfile = "3"
+rstest = "0.23"
+
+[profile.release-hook]
+inherits = "release"
+opt-level = "s"
+lto = "thin"
