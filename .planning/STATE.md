@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: Completed 01-daemon-foundation/01-01-PLAN.md
-last_updated: "2026-04-21T20:09:15.302Z"
-last_activity: 2026-04-19 — Roadmap created (6 phases, 52 requirements mapped)
+stopped_at: Completed 01-daemon-foundation/01-02-PLAN.md
+last_updated: "2026-04-21T21:00:00.000Z"
+last_activity: 2026-04-21 — Wave 2 complete (UDS ingress + session registry + hook parsing + actor model)
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 4
-  completed_plans: 1
-  percent: 25
+  completed_plans: 2
+  percent: 50
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-04-19)
 ## Current Position
 
 Phase: 1 of 6 (Daemon Foundation)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-04-19 — Roadmap created (6 phases, 52 requirements mapped)
+Plan: 2 of 4 in current phase
+Status: In progress
+Last activity: 2026-04-21 — Wave 2 complete (UDS ingress + session registry + hook parsing + actor model)
 
-Progress: [███░░░░░░░] 25%
+Progress: [█████░░░░░] 50%
 
 ## Performance Metrics
 
@@ -66,6 +66,8 @@ Recent decisions affecting current work:
 - Multi-session: per-session HUD processes in v1; aggregate view deferred to v2
 - [Phase 01-daemon-foundation]: interprocess v2 requires tokio prelude import for Stream::connect — use interprocess::local_socket::tokio::prelude::* not root prelude
 - [Phase 01-daemon-foundation]: DaemonRequest includes StatusBridge variant for vibe-cli status-bridge command (Wave 3 wire protocol)
+- [Phase 01-daemon-foundation P02]: HookPayload::hook_event_name must be #[serde(skip_deserializing)] — serde flatten+internal-tag both consume the same JSON key, causing "missing field" on deserialization; actual event type always available via payload.specific
+- [Phase 01-daemon-foundation P02]: RegistryHandle uses Arc<Mutex<RegistryHandle>> for get_or_spawn mutation safety; JoinSet tracks actor handles to prevent task leaks on shutdown
 
 ### Pending Todos
 
@@ -80,6 +82,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-21T20:09:15.299Z
-Stopped at: Completed 01-daemon-foundation/01-01-PLAN.md
+Last session: 2026-04-21T21:00:00.000Z
+Stopped at: Completed 01-daemon-foundation/01-02-PLAN.md
 Resume file: None
