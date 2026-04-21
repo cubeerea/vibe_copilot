@@ -7,12 +7,12 @@
 
 ### Daemon Core
 
-- [ ] **DAEM-01**: Daemon process starts and binds a Unix domain socket at `~/.vibe-copilot/daemon.sock` (single socket, session-ID routing)
+- [x] **DAEM-01**: Daemon process starts and binds a Unix domain socket at `~/.vibe-copilot/daemon.sock` (single socket, session-ID routing)
 - [ ] **DAEM-02**: Daemon receives and parses all Claude Code hook payloads: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PreCompact
 - [ ] **DAEM-03**: Daemon maintains per-session state keyed by session ID; session ID is established from SessionStart and is the single source of truth
 - [ ] **DAEM-04**: Daemon runs as MCP stdio server exposing: `phase_start`, `phase_complete`, `request_compact`, `session_state` tools
 - [ ] **DAEM-05**: Daemon tails the Claude Code JSONL transcript and aggregates token counts per turn
-- [ ] **DAEM-06**: Daemon runs as a persistent background process; CC sessions connect via hooks without requiring daemon restart
+- [x] **DAEM-06**: Daemon runs as a persistent background process; CC sessions connect via hooks without requiring daemon restart
 - [ ] **DAEM-07**: Daemon logs compact events to `~/.vibe-copilot/history/<session_id>/compacts.jsonl`
 
 ### Metrics Engine
@@ -115,12 +115,12 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DAEM-01 | Phase 1 | Pending |
+| DAEM-01 | Phase 1 | Complete |
 | DAEM-02 | Phase 1 | Pending |
 | DAEM-03 | Phase 1 | Pending |
 | DAEM-04 | Phase 2 | Pending |
 | DAEM-05 | Phase 1 | Pending |
-| DAEM-06 | Phase 1 | Pending |
+| DAEM-06 | Phase 1 | Complete |
 | DAEM-07 | Phase 4 | Pending |
 | METR-01 | Phase 1 | Pending |
 | METR-02 | Phase 1 | Pending |

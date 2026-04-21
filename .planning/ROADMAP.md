@@ -30,7 +30,13 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Every Claude Code hook event (SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PreCompact) is parsed and routed to the correct per-session state within 200ms of firing
   3. Running `vibe-copilot --dump <session_id>` prints live metrics: session usage %, weekly rate-limit %, context window %, rolling tokens/min, active tool, active skill/agent — all updating as the CC session progresses
   4. The daemon survives a Claude Code session ending and correctly attaches to a new session without restart
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Cargo workspace scaffold + vibe-core + vibe-ipc types + vibe-hook + vibe-daemon + vibe-cli stubs + CI + nextest
+- [ ] 01-02-PLAN.md — UDS ingress (interprocess 2.4.2) + session registry (DashMap) + hook parsing (all 5 types) + per-session actors
+- [ ] 01-03-PLAN.md — JSONL tailer (notify-debouncer-mini + offset table) + metrics computation + status poll parser
+- [ ] 01-04-PLAN.md — `--dump` CLI + SubscribeDump ingress handler + e2e integration tests + human verification
 
 ### Phase 2: MCP Server + vibe-phase Skill
 **Goal**: Claude can actively signal phase boundaries via MCP tool calls, and the `vibe-phase` skill teaches it when and how to do so.
@@ -99,7 +105,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Daemon Foundation | 0/TBD | Not started | - |
+| 1. Daemon Foundation | 1/4 | In Progress|  |
 | 2. MCP Server + vibe-phase Skill | 0/TBD | Not started | - |
 | 3. Tauri HUD + Alerts | 0/TBD | Not started | - |
 | 4. Compact Orchestrator | 0/TBD | Not started | - |
@@ -110,3 +116,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 *Roadmap created: 2026-04-19*
 *Granularity: standard (6 phases)*
 *Coverage: 52/52 v1 requirements mapped*
+*Phase 1 plans created: 2026-04-21*
