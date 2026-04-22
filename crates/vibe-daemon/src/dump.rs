@@ -55,6 +55,7 @@ pub async fn run_dump(session_id_str: &str) -> anyhow::Result<()> {
                         break;
                     }
                     Ok(DaemonResponse::Ack) => { /* no-op */ }
+                    Ok(DaemonResponse::CompactRequestId { .. }) => { /* wave 1: not yet handled in dump */ }
                     Err(e) => {
                         tracing::warn!(error = %e, "dump frame parse error");
                     }

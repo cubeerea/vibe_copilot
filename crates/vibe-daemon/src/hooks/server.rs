@@ -143,6 +143,19 @@ async fn handle_connection(
                     framed.send(bytes::Bytes::from(ack)).await?;
                     return Ok(());
                 }
+                // Wave 1 (02-01-PLAN.md) will implement these MCP-related variants.
+                // For now, return a not-implemented error so the crate compiles cleanly.
+                vibe_ipc::DaemonRequest::RegisterMcpClient { .. }
+                | vibe_ipc::DaemonRequest::PhaseStart { .. }
+                | vibe_ipc::DaemonRequest::PhaseComplete { .. }
+                | vibe_ipc::DaemonRequest::RequestCompact
+                | vibe_ipc::DaemonRequest::GetSnapshot => {
+                    let err = serde_json::to_vec(&vibe_ipc::DaemonResponse::Error {
+                        message: "not yet implemented (wave 1)".to_string(),
+                    })?;
+                    framed.send(bytes::Bytes::from(err)).await?;
+                    return Ok(());
+                }
             }
             continue;
         }

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/vibe-core", "crates/vibe-ipc", "crates/vibe-hook", "crates/vibe-daemon", "crates/vibe-cli"]
+members = ["crates/vibe-core", "crates/vibe-ipc", "crates/vibe-hook", "crates/vibe-daemon", "crates/vibe-cli", "crates/vibe-mcp"]
 
 [workspace.package]
 version = "0.1.0"
@@ -50,6 +50,10 @@ toml = "0.8"
 
 # Bytes
 bytes = "1"
+
+# MCP
+rmcp = { version = "1.5.0", features = ["server", "transport-io", "macros", "schemars"] }
+schemars = "1.0"
 
 # Internal crates
 vibe-core = { path = "crates/vibe-core" }
