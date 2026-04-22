@@ -28,10 +28,12 @@ Phase 2 does NOT ship the HUD (Phase 3), does NOT trigger actual compact logic (
 - **Why:** stdio server model requires a process CC can spawn; daemon is long-running background process — they are different process topologies in v1
 
 ### Session ID Registration (LOCKED)
-- On startup, `vibe-mcp` reads `CLAUDE_SESSION_ID` from the environment (CC sets this)
-- First message over UDS is a `RegisterMcpClient { session_id }` handshake
-- Daemon routes all subsequent tool calls from that connection by connection identity (not by a session_id parameter in each tool call)
-- **Why:** MCP protocol has no native session routing; connection-time registration is the clean solution that avoids session_id as a required tool parameter
+- CC does NOT set a `CLAUDE_SESSION_ID` env var for MCP stdio child processes — confirmed non-existent
+- `vibe-mcp` receives `--session-id <uuid>` as a CLI argument at registration time (Option A)
+- Registration: `claude mcp add -s user vibe-phase -- /path/to/vibe-mcp --session-id <id>`
+- First message over UDS is a `RegisterMcpClient { session_id }` handshake using the CLI-provided UUID
+- Daemon routes all subsequent tool calls from that connection by connection identity
+- **Why:** Option A is architecturally cleanest — connection-time registration still works, avoids nil UUID ambiguity with multiple concurrent CC sessions
 
 ### `request_compact` Semantics (LOCKED)
 - Returns a request ID immediately (UUID or similar)
@@ -94,8 +96,9 @@ Four tools, all implemented in `vibe-mcp` and backed by the daemon:
 - Phase 1 core types: `crates/vibe-core/src/lib.rs` — `SessionSnapshot`, `Metrics`, `ActiveTool`
 - Daemon socket: `~/.vibe-copilot/daemon.sock` (via `daemon_socket_fs_path()` in `vibe-daemon`)
 - Prior art noted in PROJECT.md: `rmcp` crate for MCP Rust server
-- CC MCP registration: `mcpServers` key in `~/.claude/settings.json`
-- CC sets `CLAUDE_SESSION_ID` env var — researcher must verify this is the correct env var name
+- CC MCP registration: `mcpServers` lives in `~/.claude.json` (NOT `~/.claude/settings.json` — silently ignored there, GH #24477)
+- Register with: `claude mcp add -s user vibe-phase -- /path/to/vibe-mcp --session-id <id>`
+- No CLAUDE_SESSION_ID env var exists for MCP stdio processes; session ID is passed as CLI arg
 - Phase 1 success criteria 3: `--dump` already shows active_tool, active agent — phase display extends this
 
 </specifics>
