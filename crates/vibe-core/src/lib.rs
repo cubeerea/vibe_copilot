@@ -22,6 +22,10 @@ pub struct Metrics {
     pub active_agent: Option<String>,   // METR-06: subagent_type
     pub active_tool_calls: i32,         // net count: pre - post
     pub jsonl_parse_errors_total: u64,
+    /// METR-08: Current phase ID set by phase_start MCP tool call. None if no phase active.
+    pub current_phase_id: Option<String>,
+    /// METR-08: Current phase description set by phase_start. Maps to Metrics.current_phase_name.
+    pub current_phase_name: Option<String>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -62,6 +66,19 @@ mod tests {
         assert!(m.active_agent.is_none());
         assert_eq!(m.active_tool_calls, 0);
         assert_eq!(m.jsonl_parse_errors_total, 0);
+        assert!(m.current_phase_id.is_none());
+        assert!(m.current_phase_name.is_none());
+    }
+
+    #[test]
+    fn metrics_phase_fields_roundtrip() {
+        let mut m = Metrics::default();
+        m.current_phase_id = Some("auth-jwt".to_string());
+        m.current_phase_name = Some("Add JWT validation middleware".to_string());
+        let json = serde_json::to_string(&m).expect("serialize");
+        let restored: Metrics = serde_json::from_str(&json).expect("deserialize");
+        assert_eq!(restored.current_phase_id.as_deref(), Some("auth-jwt"));
+        assert_eq!(restored.current_phase_name.as_deref(), Some("Add JWT validation middleware"));
     }
 
     #[test]
