@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 02-mcp-server-vibe-phase-skill/02-00-PLAN.md
-last_updated: "2026-04-22T20:13:12.445Z"
+stopped_at: Completed 02-mcp-server-vibe-phase-skill/02-02-PLAN.md
+last_updated: "2026-04-22T20:16:37.230Z"
 last_activity: 2026-04-21 — Wave 4 complete (dump CLI + e2e integration tests)
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 9
-  completed_plans: 6
+  completed_plans: 7
   percent: 16
 ---
 
@@ -53,6 +53,7 @@ Progress: [██░░░░░░░░] 16% (Phase 1 complete)
 | Phase 01-daemon-foundation P01 | 20 | 2 tasks | 23 files |
 | Phase 02-mcp-server-vibe-phase-skill P01 | 2 | 2 tasks | 2 files |
 | Phase 02-mcp-server-vibe-phase-skill P00 | 4 | 2 tasks | 11 files |
+| Phase 02-mcp-server-vibe-phase-skill P02 | 394 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -80,6 +81,9 @@ Recent decisions affecting current work:
 - [Phase 02-mcp-server-vibe-phase-skill]: CompactRequestId in DaemonResponse is the reply to RequestCompact (not a new event type)
 - [Phase 02-mcp-server-vibe-phase-skill]: rmcp 1.5.0 + schemars 1.0 added as workspace deps — schemars 0.8 incompatible with rmcp 1.x
 - [Phase 02-mcp-server-vibe-phase-skill]: Non-exhaustive DaemonRequest/DaemonResponse variants return DaemonResponse::Error stub until Wave 1 implements them
+- [Phase 02-mcp-server-vibe-phase-skill]: McpConnectionMap is Arc<DashMap> not Mutex — enables lock-free session lookup per connection without deadlock risk
+- [Phase 02-mcp-server-vibe-phase-skill]: apply_phase_start writes to both SessionState.current_phase_id and Metrics.current_phase_id for dual consumer access (Phase 4 lightweight polling vs snapshot display)
+- [Phase 02-mcp-server-vibe-phase-skill]: RegisterMcpClient keeps connection open so vibe-mcp can reuse same framed connection for all subsequent tool calls
 
 ### Pending Todos
 
@@ -94,6 +98,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-22T20:13:12.443Z
-Stopped at: Completed 02-mcp-server-vibe-phase-skill/02-00-PLAN.md
+Last session: 2026-04-22T20:16:37.227Z
+Stopped at: Completed 02-mcp-server-vibe-phase-skill/02-02-PLAN.md
 Resume file: None
