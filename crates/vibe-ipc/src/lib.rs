@@ -38,11 +38,9 @@ pub enum DaemonRequest {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum DaemonResponse {
     Ack,
-    Snapshot(vibe_core::SessionSnapshot),
+    Snapshot(Box<vibe_core::SessionSnapshot>),
     Error { message: String },
-    CompactRequestId {
-        request_id: String,
-    },
+    CompactRequestId { request_id: String },
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
@@ -144,7 +142,11 @@ mod tests {
         let json = serde_json::to_string(&req).expect("serialize");
         let restored: DaemonRequest = serde_json::from_str(&json).expect("deserialize");
         match restored {
-            DaemonRequest::PhaseStart { phase_id, description, expected_steps } => {
+            DaemonRequest::PhaseStart {
+                phase_id,
+                description,
+                expected_steps,
+            } => {
                 assert_eq!(phase_id, "auth-jwt");
                 assert_eq!(description, "Add JWT validation middleware");
                 assert_eq!(expected_steps, 5);
@@ -163,7 +165,11 @@ mod tests {
         let json = serde_json::to_string(&req).expect("serialize");
         let restored: DaemonRequest = serde_json::from_str(&json).expect("deserialize");
         match restored {
-            DaemonRequest::PhaseComplete { phase_id, summary, next_steps } => {
+            DaemonRequest::PhaseComplete {
+                phase_id,
+                summary,
+                next_steps,
+            } => {
                 assert_eq!(phase_id, "auth-jwt");
                 assert_eq!(summary, "JWT middleware implemented");
                 assert_eq!(next_steps, "Add refresh token support");

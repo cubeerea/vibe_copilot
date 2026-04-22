@@ -51,7 +51,9 @@ pub async fn run_dump(session_id_str: &str) -> anyhow::Result<()> {
                         stdout.flush()?;
                         // Phase summary to stderr for human readability (not part of JSONL machine output)
                         if let Some(ref phase_id) = snapshot.metrics.current_phase_id {
-                            let phase_name = snapshot.metrics.current_phase_name
+                            let phase_name = snapshot
+                                .metrics
+                                .current_phase_name
                                 .as_deref()
                                 .unwrap_or("(no description)");
                             eprintln!("[vibe] current phase: {} — {}", phase_id, phase_name);
@@ -62,7 +64,8 @@ pub async fn run_dump(session_id_str: &str) -> anyhow::Result<()> {
                         break;
                     }
                     Ok(DaemonResponse::Ack) => { /* no-op */ }
-                    Ok(DaemonResponse::CompactRequestId { .. }) => { /* wave 1: not yet handled in dump */ }
+                    Ok(DaemonResponse::CompactRequestId { .. }) => { /* wave 1: not yet handled in dump */
+                    }
                     Err(e) => {
                         tracing::warn!(error = %e, "dump frame parse error");
                     }

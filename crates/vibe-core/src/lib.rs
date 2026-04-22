@@ -72,13 +72,18 @@ mod tests {
 
     #[test]
     fn metrics_phase_fields_roundtrip() {
-        let mut m = Metrics::default();
-        m.current_phase_id = Some("auth-jwt".to_string());
-        m.current_phase_name = Some("Add JWT validation middleware".to_string());
+        let m = Metrics {
+            current_phase_id: Some("auth-jwt".to_string()),
+            current_phase_name: Some("Add JWT validation middleware".to_string()),
+            ..Metrics::default()
+        };
         let json = serde_json::to_string(&m).expect("serialize");
         let restored: Metrics = serde_json::from_str(&json).expect("deserialize");
         assert_eq!(restored.current_phase_id.as_deref(), Some("auth-jwt"));
-        assert_eq!(restored.current_phase_name.as_deref(), Some("Add JWT validation middleware"));
+        assert_eq!(
+            restored.current_phase_name.as_deref(),
+            Some("Add JWT validation middleware")
+        );
     }
 
     #[test]

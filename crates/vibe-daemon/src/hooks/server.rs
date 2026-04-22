@@ -141,7 +141,7 @@ async fn handle_connection(
                         };
 
                         let resp = match snapshot {
-                            Some(snap) => vibe_ipc::DaemonResponse::Snapshot(snap),
+                            Some(snap) => vibe_ipc::DaemonResponse::Snapshot(Box::new(snap)),
                             None => vibe_ipc::DaemonResponse::Error {
                                 message: format!("session {} not found", session_id),
                             },
@@ -169,7 +169,11 @@ async fn handle_connection(
                     framed.send(bytes::Bytes::from(ack)).await?;
                     // Connection stays open — vibe-mcp uses it for subsequent tool calls
                 }
-                vibe_ipc::DaemonRequest::PhaseStart { phase_id, description, expected_steps } => {
+                vibe_ipc::DaemonRequest::PhaseStart {
+                    phase_id,
+                    description,
+                    expected_steps,
+                } => {
                     // Look up session_id from connection map (DashMap, no Mutex)
                     let session_id = mcp_map.get(&conn_id).map(|r| *r);
                     let resp = if let Some(sid) = session_id {
@@ -180,21 +184,34 @@ async fn handle_connection(
                         };
                         if let Some(sender) = sender {
                             let (tx, rx) = tokio::sync::oneshot::channel();
-                            let _ = sender.send(crate::session::SessionEvent::PhaseStart {
-                                phase_id, description, expected_steps, reply: tx,
-                            }).await;
+                            let _ = sender
+                                .send(crate::session::SessionEvent::PhaseStart {
+                                    phase_id,
+                                    description,
+                                    expected_steps,
+                                    reply: tx,
+                                })
+                                .await;
                             let _ = rx.await;
                             vibe_ipc::DaemonResponse::Ack
                         } else {
-                            vibe_ipc::DaemonResponse::Error { message: format!("session {} not found", sid) }
+                            vibe_ipc::DaemonResponse::Error {
+                                message: format!("session {} not found", sid),
+                            }
                         }
                     } else {
-                        vibe_ipc::DaemonResponse::Error { message: "not registered (send RegisterMcpClient first)".to_string() }
+                        vibe_ipc::DaemonResponse::Error {
+                            message: "not registered (send RegisterMcpClient first)".to_string(),
+                        }
                     };
                     let resp_bytes = serde_json::to_vec(&resp)?;
                     framed.send(bytes::Bytes::from(resp_bytes)).await?;
                 }
-                vibe_ipc::DaemonRequest::PhaseComplete { phase_id, summary, next_steps } => {
+                vibe_ipc::DaemonRequest::PhaseComplete {
+                    phase_id,
+                    summary,
+                    next_steps,
+                } => {
                     let session_id = mcp_map.get(&conn_id).map(|r| *r);
                     let resp = if let Some(sid) = session_id {
                         let sender = {
@@ -203,16 +220,25 @@ async fn handle_connection(
                         };
                         if let Some(sender) = sender {
                             let (tx, rx) = tokio::sync::oneshot::channel();
-                            let _ = sender.send(crate::session::SessionEvent::PhaseComplete {
-                                phase_id, summary, next_steps, reply: tx,
-                            }).await;
+                            let _ = sender
+                                .send(crate::session::SessionEvent::PhaseComplete {
+                                    phase_id,
+                                    summary,
+                                    next_steps,
+                                    reply: tx,
+                                })
+                                .await;
                             let _ = rx.await;
                             vibe_ipc::DaemonResponse::Ack
                         } else {
-                            vibe_ipc::DaemonResponse::Error { message: "session not found".to_string() }
+                            vibe_ipc::DaemonResponse::Error {
+                                message: "session not found".to_string(),
+                            }
                         }
                     } else {
-                        vibe_ipc::DaemonResponse::Error { message: "not registered".to_string() }
+                        vibe_ipc::DaemonResponse::Error {
+                            message: "not registered".to_string(),
+                        }
                     };
                     let resp_bytes = serde_json::to_vec(&resp)?;
                     framed.send(bytes::Bytes::from(resp_bytes)).await?;
@@ -226,16 +252,26 @@ async fn handle_connection(
                         };
                         if let Some(sender) = sender {
                             let (tx, rx) = tokio::sync::oneshot::channel::<String>();
-                            let _ = sender.send(crate::session::SessionEvent::RequestCompact { reply: tx }).await;
+                            let _ = sender
+                                .send(crate::session::SessionEvent::RequestCompact { reply: tx })
+                                .await;
                             match rx.await {
-                                Ok(request_id) => vibe_ipc::DaemonResponse::CompactRequestId { request_id },
-                                Err(_) => vibe_ipc::DaemonResponse::Error { message: "actor gone".to_string() },
+                                Ok(request_id) => {
+                                    vibe_ipc::DaemonResponse::CompactRequestId { request_id }
+                                }
+                                Err(_) => vibe_ipc::DaemonResponse::Error {
+                                    message: "actor gone".to_string(),
+                                },
                             }
                         } else {
-                            vibe_ipc::DaemonResponse::Error { message: "session not found".to_string() }
+                            vibe_ipc::DaemonResponse::Error {
+                                message: "session not found".to_string(),
+                            }
                         }
                     } else {
-                        vibe_ipc::DaemonResponse::Error { message: "not registered".to_string() }
+                        vibe_ipc::DaemonResponse::Error {
+                            message: "not registered".to_string(),
+                        }
                     };
                     let resp_bytes = serde_json::to_vec(&resp)?;
                     framed.send(bytes::Bytes::from(resp_bytes)).await?;
@@ -249,16 +285,24 @@ async fn handle_connection(
                         };
                         if let Some(sender) = sender {
                             let (tx, rx) = tokio::sync::oneshot::channel();
-                            let _ = sender.send(crate::session::SessionEvent::GetSnapshot { reply: tx }).await;
+                            let _ = sender
+                                .send(crate::session::SessionEvent::GetSnapshot { reply: tx })
+                                .await;
                             match rx.await {
-                                Ok(snap) => vibe_ipc::DaemonResponse::Snapshot(snap),
-                                Err(_) => vibe_ipc::DaemonResponse::Error { message: "actor gone".to_string() },
+                                Ok(snap) => vibe_ipc::DaemonResponse::Snapshot(Box::new(snap)),
+                                Err(_) => vibe_ipc::DaemonResponse::Error {
+                                    message: "actor gone".to_string(),
+                                },
                             }
                         } else {
-                            vibe_ipc::DaemonResponse::Error { message: "session not found".to_string() }
+                            vibe_ipc::DaemonResponse::Error {
+                                message: "session not found".to_string(),
+                            }
                         }
                     } else {
-                        vibe_ipc::DaemonResponse::Error { message: "not registered".to_string() }
+                        vibe_ipc::DaemonResponse::Error {
+                            message: "not registered".to_string(),
+                        }
                     };
                     let resp_bytes = serde_json::to_vec(&resp)?;
                     framed.send(bytes::Bytes::from(resp_bytes)).await?;

@@ -43,13 +43,10 @@ impl UdsClient {
             .await?;
 
         // Await Ack
-        let frame = tokio::time::timeout(
-            std::time::Duration::from_secs(5),
-            framed.next(),
-        )
-        .await
-        .map_err(|_| anyhow::anyhow!("timeout waiting for daemon registration Ack"))?
-        .ok_or_else(|| anyhow::anyhow!("daemon closed connection during handshake"))??;
+        let frame = tokio::time::timeout(std::time::Duration::from_secs(5), framed.next())
+            .await
+            .map_err(|_| anyhow::anyhow!("timeout waiting for daemon registration Ack"))?
+            .ok_or_else(|| anyhow::anyhow!("daemon closed connection during handshake"))??;
 
         let resp: vibe_ipc::DaemonResponse = serde_json::from_slice(&frame)?;
         if !matches!(resp, vibe_ipc::DaemonResponse::Ack) {
@@ -69,13 +66,10 @@ impl UdsClient {
         let bytes = serde_json::to_vec(&req)?;
         self.framed.send(bytes::Bytes::from(bytes)).await?;
 
-        let frame = tokio::time::timeout(
-            std::time::Duration::from_secs(5),
-            self.framed.next(),
-        )
-        .await
-        .map_err(|_| anyhow::anyhow!("timeout waiting for daemon response"))?
-        .ok_or_else(|| anyhow::anyhow!("daemon closed connection"))??;
+        let frame = tokio::time::timeout(std::time::Duration::from_secs(5), self.framed.next())
+            .await
+            .map_err(|_| anyhow::anyhow!("timeout waiting for daemon response"))?
+            .ok_or_else(|| anyhow::anyhow!("daemon closed connection"))??;
 
         Ok(serde_json::from_slice(&frame)?)
     }

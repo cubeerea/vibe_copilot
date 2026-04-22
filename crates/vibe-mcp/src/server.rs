@@ -4,11 +4,11 @@
 use std::sync::Arc;
 
 use rmcp::{
-    ErrorData, ServerHandler, ServiceExt,
     handler::server::{router::tool::ToolRouter, wrapper::Parameters},
     model::*,
     tool, tool_handler, tool_router,
     transport::stdio,
+    ErrorData, ServerHandler, ServiceExt,
 };
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -19,7 +19,10 @@ use crate::uds_client::UdsClient;
 #[derive(Clone)]
 pub struct VibeMcpServer {
     uds: Arc<Mutex<UdsClient>>,
-    tool_router: ToolRouter<VibeMcpServer>, // field MUST be named tool_router (rmcp Pitfall 3)
+    // rmcp requires this field to be named `tool_router` (rmcp Pitfall 3).
+    // It is read by the rmcp derive macro; the compiler cannot see that use.
+    #[allow(dead_code)]
+    tool_router: ToolRouter<VibeMcpServer>,
 }
 
 // ---- Parameter structs (JsonSchema required by rmcp schemars feature) ----
@@ -55,7 +58,9 @@ impl VibeMcpServer {
         }
     }
 
-    #[tool(description = "Signal the start of a phase boundary. Call at the beginning of a clearly scoped unit of work (new feature, refactor, task from a plan). Records the phase in the daemon so --dump shows it immediately.")]
+    #[tool(
+        description = "Signal the start of a phase boundary. Call at the beginning of a clearly scoped unit of work (new feature, refactor, task from a plan). Records the phase in the daemon so --dump shows it immediately."
+    )]
     async fn phase_start(
         &self,
         Parameters(PhaseStartParams {
@@ -78,17 +83,22 @@ impl VibeMcpServer {
             .map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
 
         match resp {
-            vibe_ipc::DaemonResponse::Ack => {
-                Ok(CallToolResult::success(vec![Content::text("phase started")]))
-            }
+            vibe_ipc::DaemonResponse::Ack => Ok(CallToolResult::success(vec![Content::text(
+                "phase started",
+            )])),
             vibe_ipc::DaemonResponse::Error { message } => {
                 Err(ErrorData::internal_error(message, None))
             }
-            _ => Err(ErrorData::internal_error("unexpected daemon response", None)),
+            _ => Err(ErrorData::internal_error(
+                "unexpected daemon response",
+                None,
+            )),
         }
     }
 
-    #[tool(description = "Signal the completion of a phase. Call when planned work is verifiably done and tests pass. Captures the summary for the compact pipeline.")]
+    #[tool(
+        description = "Signal the completion of a phase. Call when planned work is verifiably done and tests pass. Captures the summary for the compact pipeline."
+    )]
     async fn phase_complete(
         &self,
         Parameters(PhaseCompleteParams {
@@ -117,11 +127,16 @@ impl VibeMcpServer {
             vibe_ipc::DaemonResponse::Error { message } => {
                 Err(ErrorData::internal_error(message, None))
             }
-            _ => Err(ErrorData::internal_error("unexpected daemon response", None)),
+            _ => Err(ErrorData::internal_error(
+                "unexpected daemon response",
+                None,
+            )),
         }
     }
 
-    #[tool(description = "Request compaction at the next clean boundary. Returns a request_id immediately without blocking. Does not trigger compaction — signals intent to the daemon.")]
+    #[tool(
+        description = "Request compaction at the next clean boundary. Returns a request_id immediately without blocking. Does not trigger compaction — signals intent to the daemon."
+    )]
     async fn request_compact(&self) -> Result<CallToolResult, ErrorData> {
         let resp = self
             .uds
@@ -141,11 +156,16 @@ impl VibeMcpServer {
             vibe_ipc::DaemonResponse::Error { message } => {
                 Err(ErrorData::internal_error(message, None))
             }
-            _ => Err(ErrorData::internal_error("unexpected daemon response", None)),
+            _ => Err(ErrorData::internal_error(
+                "unexpected daemon response",
+                None,
+            )),
         }
     }
 
-    #[tool(description = "Return current session snapshot including metrics, phase info, and counters. Returns immediately (non-streaming).")]
+    #[tool(
+        description = "Return current session snapshot including metrics, phase info, and counters. Returns immediately (non-streaming)."
+    )]
     async fn session_state(&self) -> Result<CallToolResult, ErrorData> {
         let resp = self
             .uds
@@ -164,7 +184,10 @@ impl VibeMcpServer {
             vibe_ipc::DaemonResponse::Error { message } => {
                 Err(ErrorData::internal_error(message, None))
             }
-            _ => Err(ErrorData::internal_error("unexpected daemon response", None)),
+            _ => Err(ErrorData::internal_error(
+                "unexpected daemon response",
+                None,
+            )),
         }
     }
 }
@@ -172,10 +195,9 @@ impl VibeMcpServer {
 #[tool_handler]
 impl ServerHandler for VibeMcpServer {
     fn get_info(&self) -> ServerInfo {
-        ServerInfo::new(ServerCapabilities::builder().enable_tools().build())
-            .with_instructions(
-                "Vibe Copilot MCP server. Use phase_start/phase_complete to signal boundaries.",
-            )
+        ServerInfo::new(ServerCapabilities::builder().enable_tools().build()).with_instructions(
+            "Vibe Copilot MCP server. Use phase_start/phase_complete to signal boundaries.",
+        )
     }
 }
 

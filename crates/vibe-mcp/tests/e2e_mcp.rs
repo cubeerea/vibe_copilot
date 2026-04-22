@@ -82,7 +82,11 @@ impl TestDaemon {
         }
         assert!(socket_path.exists(), "daemon did not bind socket within 3s");
 
-        Self { proc, socket_path, _tmpdir: tmpdir }
+        Self {
+            proc,
+            socket_path,
+            _tmpdir: tmpdir,
+        }
     }
 }
 
@@ -117,7 +121,12 @@ impl TestMcpClient {
         let stdin = child.stdin.take().expect("stdin");
         let stdout = BufReader::new(child.stdout.take().expect("stdout"));
 
-        let mut client = Self { child, stdin, stdout, request_id: 0 };
+        let mut client = Self {
+            child,
+            stdin,
+            stdout,
+            request_id: 0,
+        };
 
         // MCP initialize handshake
         client.send_request(
@@ -174,8 +183,7 @@ impl TestMcpClient {
                     // rmcp uses newline-delimited JSON (not Content-Length framing)
                     // Skip any non-JSON lines
                     if trimmed.starts_with('{') {
-                        return serde_json::from_str(trimmed)
-                            .expect("JSON-RPC response parse");
+                        return serde_json::from_str(trimmed).expect("JSON-RPC response parse");
                     }
                 }
                 Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
@@ -245,9 +253,17 @@ fn phase_start_returns_ack() {
         }),
     );
 
-    assert!(resp.get("error").is_none(), "expected no error, got: {}", resp);
+    assert!(
+        resp.get("error").is_none(),
+        "expected no error, got: {}",
+        resp
+    );
     let result = resp["result"]["content"][0]["text"].as_str().unwrap_or("");
-    assert!(result.contains("phase started"), "expected 'phase started', got: {}", result);
+    assert!(
+        result.contains("phase started"),
+        "expected 'phase started', got: {}",
+        result
+    );
 }
 
 #[test]
@@ -277,9 +293,17 @@ fn phase_complete_captures_payload() {
         }),
     );
 
-    assert!(resp.get("error").is_none(), "expected no error, got: {}", resp);
+    assert!(
+        resp.get("error").is_none(),
+        "expected no error, got: {}",
+        resp
+    );
     let result = resp["result"]["content"][0]["text"].as_str().unwrap_or("");
-    assert!(result.contains("phase complete"), "expected 'phase complete', got: {}", result);
+    assert!(
+        result.contains("phase complete"),
+        "expected 'phase complete', got: {}",
+        result
+    );
 }
 
 #[test]
@@ -291,10 +315,18 @@ fn request_compact_returns_id() {
     let mut client = TestMcpClient::spawn(&daemon, session_id);
     let resp = client.call_tool("request_compact", serde_json::json!({}));
 
-    assert!(resp.get("error").is_none(), "expected no error, got: {}", resp);
+    assert!(
+        resp.get("error").is_none(),
+        "expected no error, got: {}",
+        resp
+    );
     let text = resp["result"]["content"][0]["text"].as_str().unwrap_or("");
     // Expect "compact requested: <uuid>"
-    assert!(text.contains("compact requested:"), "expected 'compact requested:' in response, got: {}", text);
+    assert!(
+        text.contains("compact requested:"),
+        "expected 'compact requested:' in response, got: {}",
+        text
+    );
     let uuid_part = text.split("compact requested:").nth(1).unwrap_or("").trim();
     assert!(
         Uuid::parse_str(uuid_part).is_ok(),
@@ -322,10 +354,14 @@ fn session_state_returns_snapshot() {
 
     let resp = client.call_tool("session_state", serde_json::json!({}));
 
-    assert!(resp.get("error").is_none(), "expected no error, got: {}", resp);
+    assert!(
+        resp.get("error").is_none(),
+        "expected no error, got: {}",
+        resp
+    );
     let text = resp["result"]["content"][0]["text"].as_str().unwrap_or("");
-    let snapshot: serde_json::Value = serde_json::from_str(text)
-        .expect("session_state response must be valid JSON");
+    let snapshot: serde_json::Value =
+        serde_json::from_str(text).expect("session_state response must be valid JSON");
     assert_eq!(
         snapshot["session_id"].as_str().unwrap_or(""),
         session_id.to_string(),
@@ -333,7 +369,9 @@ fn session_state_returns_snapshot() {
     );
     // Phase must be reflected in metrics
     assert_eq!(
-        snapshot["metrics"]["current_phase_id"].as_str().unwrap_or(""),
+        snapshot["metrics"]["current_phase_id"]
+            .as_str()
+            .unwrap_or(""),
         "snap-phase",
         "snapshot must show current_phase_id"
     );

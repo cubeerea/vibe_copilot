@@ -34,9 +34,7 @@ pub enum SessionEvent {
         reply: oneshot::Sender<()>,
     },
     /// Compact request from MCP. reply receives the generated request_id UUID string.
-    RequestCompact {
-        reply: oneshot::Sender<String>,
-    },
+    RequestCompact { reply: oneshot::Sender<String> },
     /// One-shot snapshot request from MCP (non-streaming, unlike DumpRequest loop).
     GetSnapshot {
         reply: oneshot::Sender<SessionSnapshot>,
@@ -241,7 +239,12 @@ impl SessionState {
     }
 
     /// Handle PhaseStart MCP event (METR-08).
-    pub fn apply_phase_start(&mut self, phase_id: String, description: String, _expected_steps: u32) {
+    pub fn apply_phase_start(
+        &mut self,
+        phase_id: String,
+        description: String,
+        _expected_steps: u32,
+    ) {
         self.current_phase_id = Some(phase_id.clone());
         self.current_phase_description = Some(description.clone());
         self.metrics.current_phase_id = Some(phase_id);
@@ -255,7 +258,11 @@ impl SessionState {
 
     /// Handle PhaseComplete MCP event.
     pub fn apply_phase_complete(&mut self, phase_id: String, summary: String, next_steps: String) {
-        self.last_phase_complete = Some(PhaseCompletePayload { phase_id, summary, next_steps });
+        self.last_phase_complete = Some(PhaseCompletePayload {
+            phase_id,
+            summary,
+            next_steps,
+        });
         tracing::info!(session_id = %self.session_id, "PhaseComplete captured");
     }
 
@@ -305,11 +312,21 @@ pub async fn session_actor(session_id: SessionId, mut rx: mpsc::Receiver<Session
                 tracing::info!(%session_id, "session actor shutting down");
                 break;
             }
-            SessionEvent::PhaseStart { phase_id, description, expected_steps, reply } => {
+            SessionEvent::PhaseStart {
+                phase_id,
+                description,
+                expected_steps,
+                reply,
+            } => {
                 state.apply_phase_start(phase_id, description, expected_steps);
                 let _ = reply.send(());
             }
-            SessionEvent::PhaseComplete { phase_id, summary, next_steps, reply } => {
+            SessionEvent::PhaseComplete {
+                phase_id,
+                summary,
+                next_steps,
+                reply,
+            } => {
                 state.apply_phase_complete(phase_id, summary, next_steps);
                 let _ = reply.send(());
             }
@@ -508,7 +525,11 @@ mod tests {
         let sid = uuid::Uuid::new_v4();
         let mut state = SessionState::new(sid);
         let id = state.apply_request_compact();
-        assert!(uuid::Uuid::parse_str(&id).is_ok(), "must be valid UUID: {}", id);
+        assert!(
+            uuid::Uuid::parse_str(&id).is_ok(),
+            "must be valid UUID: {}",
+            id
+        );
         assert_eq!(state.pending_compacts.len(), 1);
     }
 

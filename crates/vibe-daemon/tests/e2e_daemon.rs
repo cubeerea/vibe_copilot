@@ -100,7 +100,7 @@ impl TestDaemon {
                     match frame_result {
                         Some(Ok(frame)) => {
                             match serde_json::from_slice(&frame) {
-                                Ok(DaemonResponse::Snapshot(snap)) => return Ok(snap),
+                                Ok(DaemonResponse::Snapshot(snap)) => return Ok(*snap),
                                 Ok(DaemonResponse::Error { message }) => {
                                     anyhow::bail!("daemon error: {}", message);
                                 }
