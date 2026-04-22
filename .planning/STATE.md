@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 02-mcp-server-vibe-phase-skill/02-03-PLAN.md
-last_updated: "2026-04-22T20:25:26.972Z"
+stopped_at: Completed 02-04-PLAN.md — Phase 2 complete, human checkpoint approved
+last_updated: "2026-04-22T21:55:00.839Z"
 last_activity: 2026-04-21 — Wave 4 complete (dump CLI + e2e integration tests)
 progress:
   total_phases: 6
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 9
-  completed_plans: 8
+  completed_plans: 9
   percent: 16
 ---
 
@@ -55,6 +55,7 @@ Progress: [██░░░░░░░░] 16% (Phase 1 complete)
 | Phase 02-mcp-server-vibe-phase-skill P00 | 4 | 2 tasks | 11 files |
 | Phase 02-mcp-server-vibe-phase-skill P02 | 394 | 2 tasks | 3 files |
 | Phase 02-mcp-server-vibe-phase-skill P03 | 5 | 2 tasks | 4 files |
+| Phase 02-mcp-server-vibe-phase-skill P04 | 30 | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -88,6 +89,8 @@ Recent decisions affecting current work:
 - [Phase 02-mcp-server-vibe-phase-skill]: ErrorData (not McpError) is the tool error type in rmcp 1.5.0 — McpError does not exist in the crate
 - [Phase 02-mcp-server-vibe-phase-skill]: ServerInfo::new(caps).with_instructions() required — InitializeResult is #[non_exhaustive] in rmcp 1.5.0, struct literal syntax fails
 - [Phase 02-mcp-server-vibe-phase-skill]: CARGO_BIN_EXE_* cross-package: only set for current package binaries; use CARGO_MANIFEST_DIR fallback for external binary paths in e2e tests
+- [Phase 02-mcp-server-vibe-phase-skill]: Box<DaemonResponse::Snapshot(Box<SessionSnapshot>)> wraps snapshot to keep enum variant size balanced — all construction sites updated
+- [Phase 02-mcp-server-vibe-phase-skill]: dump_shows_current_phase test maintains single framed connection across RegisterMcpClient and PhaseStart — separate connections lose session routing context
 
 ### Pending Todos
 
@@ -102,6 +105,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-22T20:25:26.970Z
-Stopped at: Completed 02-mcp-server-vibe-phase-skill/02-03-PLAN.md
+Last session: 2026-04-22T21:55:00.836Z
+Stopped at: Completed 02-04-PLAN.md — Phase 2 complete, human checkpoint approved
 Resume file: None
