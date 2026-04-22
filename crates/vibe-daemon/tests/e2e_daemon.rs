@@ -377,6 +377,12 @@ async fn e2e_daemon_survives_session_end_and_new_session() {
     );
 }
 
+#[tokio::test]
+#[ignore = "wave 3: phase metrics not yet in dump output"]
+async fn dump_shows_current_phase() {
+    todo!("implement in 02-04-PLAN.md")
+}
+
 // ---- Helpers ----
 
 fn make_session_start_json(session_id: Uuid) -> String {

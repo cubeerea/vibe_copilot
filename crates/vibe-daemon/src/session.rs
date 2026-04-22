@@ -381,4 +381,10 @@ mod tests {
         // 20000 / 200000 = 10%
         assert!((state.metrics.context_window_pct - 10.0).abs() < 0.01);
     }
+
+    #[test]
+    #[ignore = "wave 1: phase_start not yet in SessionEvent"]
+    fn phase_start_sets_current_phase() {
+        todo!("implement in 02-02-PLAN.md")
+    }
 }
