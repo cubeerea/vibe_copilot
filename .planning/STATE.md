@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Completed 01-daemon-foundation/01-04-PLAN.md
-last_updated: "2026-04-21T23:30:00.000Z"
-last_activity: 2026-04-21 — Wave 4 human checkpoint APPROVED — Phase 1 COMPLETE (45/45 tests, fmt clean)
+status: completed
+stopped_at: Completed 02-mcp-server-vibe-phase-skill/02-01-PLAN.md
+last_updated: "2026-04-22T20:11:22.574Z"
+last_activity: 2026-04-21 — Wave 4 complete (dump CLI + e2e integration tests)
 progress:
   total_phases: 6
   completed_phases: 1
-  total_plans: 4
-  completed_plans: 4
+  total_plans: 9
+  completed_plans: 5
   percent: 16
 ---
 
@@ -51,6 +51,7 @@ Progress: [██░░░░░░░░] 16% (Phase 1 complete)
 
 *Updated after each plan completion*
 | Phase 01-daemon-foundation P01 | 20 | 2 tasks | 23 files |
+| Phase 02-mcp-server-vibe-phase-skill P01 | 2 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -74,6 +75,8 @@ Recent decisions affecting current work:
 - [Phase 01-daemon-foundation P04]: SubscribeDump handler clones ActorHandle while holding Mutex, releases lock before awaiting oneshot — prevents deadlock under concurrent hook ingress
 - [Phase 01-daemon-foundation P04]: VIBE_SOCKET_PATH env var overrides default socket path for e2e test isolation
 - [Phase 01-daemon-foundation P04]: DUMP_INTERVAL_MS env var (default 500ms) allows tests to set 100ms for fast snapshot delivery
+- [Phase 02-mcp-server-vibe-phase-skill]: RegisterMcpClient carries session_id: uuid::Uuid (typed, not String) to maintain type safety at IPC boundary
+- [Phase 02-mcp-server-vibe-phase-skill]: CompactRequestId in DaemonResponse is the reply to RequestCompact (not a new event type)
 
 ### Pending Todos
 
@@ -88,6 +91,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-21T23:30:00.000Z
-Stopped at: Completed 01-daemon-foundation/01-04-PLAN.md (checkpoint approved, fmt committed)
+Last session: 2026-04-22T20:11:22.572Z
+Stopped at: Completed 02-mcp-server-vibe-phase-skill/02-01-PLAN.md
 Resume file: None

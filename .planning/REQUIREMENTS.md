@@ -10,7 +10,7 @@
 - [x] **DAEM-01**: Daemon process starts and binds a Unix domain socket at `~/.vibe-copilot/daemon.sock` (single socket, session-ID routing)
 - [ ] **DAEM-02**: Daemon receives and parses all Claude Code hook payloads: SessionStart, UserPromptSubmit, PreToolUse, PostToolUse, PreCompact
 - [ ] **DAEM-03**: Daemon maintains per-session state keyed by session ID; session ID is established from SessionStart and is the single source of truth
-- [ ] **DAEM-04**: Daemon runs as MCP stdio server exposing: `phase_start`, `phase_complete`, `request_compact`, `session_state` tools
+- [x] **DAEM-04**: Daemon runs as MCP stdio server exposing: `phase_start`, `phase_complete`, `request_compact`, `session_state` tools
 - [ ] **DAEM-05**: Daemon tails the Claude Code JSONL transcript and aggregates token counts per turn
 - [x] **DAEM-06**: Daemon runs as a persistent background process; CC sessions connect via hooks without requiring daemon restart
 - [ ] **DAEM-07**: Daemon logs compact events to `~/.vibe-copilot/history/<session_id>/compacts.jsonl`
@@ -24,7 +24,7 @@
 - [ ] **METR-05**: Computes running $ cost (API mode only): token count × model pricing config
 - [ ] **METR-06**: Tracks active skill/agent name and elapsed time from PreToolUse payload
 - [ ] **METR-07**: Tracks MCP tool in-flight (PreToolUse → PostToolUse delta)
-- [ ] **METR-08**: Tracks current phase name and number when `phase_start` MCP call received
+- [x] **METR-08**: Tracks current phase name and number when `phase_start` MCP call received
 
 ### HUD Display
 
@@ -118,7 +118,7 @@
 | DAEM-01 | Phase 1 | Complete |
 | DAEM-02 | Phase 1 | Pending |
 | DAEM-03 | Phase 1 | Pending |
-| DAEM-04 | Phase 2 | Pending |
+| DAEM-04 | Phase 2 | Complete |
 | DAEM-05 | Phase 1 | Pending |
 | DAEM-06 | Phase 1 | Complete |
 | DAEM-07 | Phase 4 | Pending |
@@ -129,7 +129,7 @@
 | METR-05 | Phase 3 | Pending |
 | METR-06 | Phase 1 | Pending |
 | METR-07 | Phase 1 | Pending |
-| METR-08 | Phase 2 | Pending |
+| METR-08 | Phase 2 | Complete |
 | HUD-01 | Phase 3 | Pending |
 | HUD-02 | Phase 3 | Pending |
 | HUD-03 | Phase 3 | Pending |
