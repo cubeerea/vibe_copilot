@@ -47,7 +47,8 @@ async fn main() -> anyhow::Result<()> {
             tracing::info!("vibe-daemon running (UDS + JSONL tailer active)");
 
             // Run UDS ingress (blocks until error or shutdown)
-            vibe_daemon::run_ingress(registry_arc).await?;
+            let mcp_map = vibe_daemon::hooks::server::McpConnectionMap::default();
+            vibe_daemon::run_ingress(registry_arc, mcp_map).await?;
         }
         Commands::Dump { session_id } => {
             vibe_daemon::run_dump(&session_id).await?;
