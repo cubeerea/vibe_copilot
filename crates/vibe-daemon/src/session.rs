@@ -19,6 +19,28 @@ pub enum SessionEvent {
     DumpRequest(oneshot::Sender<SessionSnapshot>),
     /// Graceful shutdown.
     Shutdown,
+    /// Phase start signal from MCP. reply receives () on success.
+    PhaseStart {
+        phase_id: String,
+        description: String,
+        expected_steps: u32,
+        reply: oneshot::Sender<()>,
+    },
+    /// Phase complete signal from MCP. reply receives () on success.
+    PhaseComplete {
+        phase_id: String,
+        summary: String,
+        next_steps: String,
+        reply: oneshot::Sender<()>,
+    },
+    /// Compact request from MCP. reply receives the generated request_id UUID string.
+    RequestCompact {
+        reply: oneshot::Sender<String>,
+    },
+    /// One-shot snapshot request from MCP (non-streaming, unlike DumpRequest loop).
+    GetSnapshot {
+        reply: oneshot::Sender<SessionSnapshot>,
+    },
 }
 
 /// Token and metric data from a parsed JSONL assistant turn (used by Wave 3).
@@ -42,6 +64,14 @@ pub struct StatusUpdate {
     pub context_window_used_pct: Option<f32>,
 }
 
+/// Payload from a PhaseComplete MCP event (Phase 4 consumer reads this).
+#[derive(Debug, Clone)]
+pub struct PhaseCompletePayload {
+    pub phase_id: String,
+    pub summary: String,
+    pub next_steps: String,
+}
+
 /// All state for one CC session. Owned exclusively by the session actor task.
 pub struct SessionState {
     pub session_id: SessionId,
@@ -51,6 +81,15 @@ pub struct SessionState {
     pub tokens_ring: VecDeque<TokenSample>,
     pub metrics: Metrics,
     pub counters: SnapshotCounters,
+    /// METR-08: Current phase (set by PhaseStart MCP event).
+    /// Mirrors metrics.current_phase_id — kept here for Phase 4 to read without snapshot overhead.
+    pub current_phase_id: Option<String>,
+    /// METR-08: Phase description. Stored separately from metrics for Phase 4 access.
+    pub current_phase_description: Option<String>,
+    /// Payload from the most recent PhaseComplete call (Phase 4 consumer reads this).
+    pub last_phase_complete: Option<PhaseCompletePayload>,
+    /// Pending compact request IDs (Phase 4 consumer drains this).
+    pub pending_compacts: std::collections::VecDeque<String>,
 }
 
 impl SessionState {
@@ -62,6 +101,10 @@ impl SessionState {
             tokens_ring: VecDeque::with_capacity(60),
             metrics: Metrics::default(),
             counters: SnapshotCounters::default(),
+            current_phase_id: None,
+            current_phase_description: None,
+            last_phase_complete: None,
+            pending_compacts: std::collections::VecDeque::new(),
         }
     }
 
@@ -144,7 +187,7 @@ impl SessionState {
     pub fn apply_transcript(&mut self, update: TranscriptUpdate) {
         self.counters.transcript_entries_parsed += 1;
 
-        // Filter synthetic turns (RESEARCH.md: model == "<synthetic>" → all zeros)
+        // Filter synthetic turns (RESEARCH.md: model == "<synthetic>" -> all zeros)
         if update.model == "<synthetic>" {
             return;
         }
@@ -197,6 +240,38 @@ impl SessionState {
         }
     }
 
+    /// Handle PhaseStart MCP event (METR-08).
+    pub fn apply_phase_start(&mut self, phase_id: String, description: String, _expected_steps: u32) {
+        self.current_phase_id = Some(phase_id.clone());
+        self.current_phase_description = Some(description.clone());
+        self.metrics.current_phase_id = Some(phase_id);
+        self.metrics.current_phase_name = Some(description);
+        tracing::info!(
+            session_id = %self.session_id,
+            phase_id = %self.current_phase_id.as_deref().unwrap_or(""),
+            "PhaseStart"
+        );
+    }
+
+    /// Handle PhaseComplete MCP event.
+    pub fn apply_phase_complete(&mut self, phase_id: String, summary: String, next_steps: String) {
+        self.last_phase_complete = Some(PhaseCompletePayload { phase_id, summary, next_steps });
+        tracing::info!(session_id = %self.session_id, "PhaseComplete captured");
+    }
+
+    /// Handle RequestCompact MCP event. Generates and stores a compact request ID.
+    /// Returns the generated UUID string to the caller.
+    pub fn apply_request_compact(&mut self) -> String {
+        let request_id = uuid::Uuid::new_v4().to_string();
+        self.pending_compacts.push_back(request_id.clone());
+        tracing::info!(
+            session_id = %self.session_id,
+            request_id = %request_id,
+            "RequestCompact stored"
+        );
+        request_id
+    }
+
     /// Produce a snapshot of current state for `--dump` output.
     pub fn snapshot(&self) -> SessionSnapshot {
         SessionSnapshot {
@@ -229,6 +304,21 @@ pub async fn session_actor(session_id: SessionId, mut rx: mpsc::Receiver<Session
             SessionEvent::Shutdown => {
                 tracing::info!(%session_id, "session actor shutting down");
                 break;
+            }
+            SessionEvent::PhaseStart { phase_id, description, expected_steps, reply } => {
+                state.apply_phase_start(phase_id, description, expected_steps);
+                let _ = reply.send(());
+            }
+            SessionEvent::PhaseComplete { phase_id, summary, next_steps, reply } => {
+                state.apply_phase_complete(phase_id, summary, next_steps);
+                let _ = reply.send(());
+            }
+            SessionEvent::RequestCompact { reply } => {
+                let request_id = state.apply_request_compact();
+                let _ = reply.send(request_id);
+            }
+            SessionEvent::GetSnapshot { reply } => {
+                let _ = reply.send(state.snapshot());
             }
         }
     }
@@ -383,8 +473,51 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "wave 1: phase_start not yet in SessionEvent"]
     fn phase_start_sets_current_phase() {
-        todo!("implement in 02-02-PLAN.md")
+        let sid = uuid::Uuid::new_v4();
+        let mut state = SessionState::new(sid);
+        state.apply_phase_start(
+            "auth-jwt".to_string(),
+            "Add JWT validation middleware".to_string(),
+            5,
+        );
+        assert_eq!(state.metrics.current_phase_id.as_deref(), Some("auth-jwt"));
+        assert_eq!(
+            state.metrics.current_phase_name.as_deref(),
+            Some("Add JWT validation middleware")
+        );
+        assert_eq!(state.current_phase_id.as_deref(), Some("auth-jwt"));
+    }
+
+    #[test]
+    fn phase_complete_captures_payload() {
+        let sid = uuid::Uuid::new_v4();
+        let mut state = SessionState::new(sid);
+        state.apply_phase_complete(
+            "auth-jwt".to_string(),
+            "JWT middleware implemented".to_string(),
+            "Add rate limiting".to_string(),
+        );
+        let payload = state.last_phase_complete.as_ref().unwrap();
+        assert_eq!(payload.phase_id, "auth-jwt");
+        assert_eq!(payload.summary, "JWT middleware implemented");
+    }
+
+    #[test]
+    fn request_compact_returns_uuid() {
+        let sid = uuid::Uuid::new_v4();
+        let mut state = SessionState::new(sid);
+        let id = state.apply_request_compact();
+        assert!(uuid::Uuid::parse_str(&id).is_ok(), "must be valid UUID: {}", id);
+        assert_eq!(state.pending_compacts.len(), 1);
+    }
+
+    #[test]
+    fn get_snapshot_reflects_phase_state() {
+        let sid = uuid::Uuid::new_v4();
+        let mut state = SessionState::new(sid);
+        state.apply_phase_start("p1".to_string(), "Phase one".to_string(), 3);
+        let snap = state.snapshot();
+        assert_eq!(snap.metrics.current_phase_id.as_deref(), Some("p1"));
     }
 }
