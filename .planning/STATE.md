@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 02-mcp-server-vibe-phase-skill/02-02-PLAN.md
-last_updated: "2026-04-22T20:16:37.230Z"
+stopped_at: Completed 02-mcp-server-vibe-phase-skill/02-03-PLAN.md
+last_updated: "2026-04-22T20:25:26.972Z"
 last_activity: 2026-04-21 — Wave 4 complete (dump CLI + e2e integration tests)
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 9
-  completed_plans: 7
+  completed_plans: 8
   percent: 16
 ---
 
@@ -54,6 +54,7 @@ Progress: [██░░░░░░░░] 16% (Phase 1 complete)
 | Phase 02-mcp-server-vibe-phase-skill P01 | 2 | 2 tasks | 2 files |
 | Phase 02-mcp-server-vibe-phase-skill P00 | 4 | 2 tasks | 11 files |
 | Phase 02-mcp-server-vibe-phase-skill P02 | 394 | 2 tasks | 3 files |
+| Phase 02-mcp-server-vibe-phase-skill P03 | 5 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -84,6 +85,9 @@ Recent decisions affecting current work:
 - [Phase 02-mcp-server-vibe-phase-skill]: McpConnectionMap is Arc<DashMap> not Mutex — enables lock-free session lookup per connection without deadlock risk
 - [Phase 02-mcp-server-vibe-phase-skill]: apply_phase_start writes to both SessionState.current_phase_id and Metrics.current_phase_id for dual consumer access (Phase 4 lightweight polling vs snapshot display)
 - [Phase 02-mcp-server-vibe-phase-skill]: RegisterMcpClient keeps connection open so vibe-mcp can reuse same framed connection for all subsequent tool calls
+- [Phase 02-mcp-server-vibe-phase-skill]: ErrorData (not McpError) is the tool error type in rmcp 1.5.0 — McpError does not exist in the crate
+- [Phase 02-mcp-server-vibe-phase-skill]: ServerInfo::new(caps).with_instructions() required — InitializeResult is #[non_exhaustive] in rmcp 1.5.0, struct literal syntax fails
+- [Phase 02-mcp-server-vibe-phase-skill]: CARGO_BIN_EXE_* cross-package: only set for current package binaries; use CARGO_MANIFEST_DIR fallback for external binary paths in e2e tests
 
 ### Pending Todos
 
@@ -98,6 +102,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-22T20:16:37.227Z
-Stopped at: Completed 02-mcp-server-vibe-phase-skill/02-02-PLAN.md
+Last session: 2026-04-22T20:25:26.970Z
+Stopped at: Completed 02-mcp-server-vibe-phase-skill/02-03-PLAN.md
 Resume file: None
