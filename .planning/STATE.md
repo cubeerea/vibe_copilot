@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 02-mcp-server-vibe-phase-skill/02-01-PLAN.md
-last_updated: "2026-04-22T20:11:22.574Z"
+stopped_at: Completed 02-mcp-server-vibe-phase-skill/02-00-PLAN.md
+last_updated: "2026-04-22T20:13:12.445Z"
 last_activity: 2026-04-21 — Wave 4 complete (dump CLI + e2e integration tests)
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 9
-  completed_plans: 5
+  completed_plans: 6
   percent: 16
 ---
 
@@ -52,6 +52,7 @@ Progress: [██░░░░░░░░] 16% (Phase 1 complete)
 *Updated after each plan completion*
 | Phase 01-daemon-foundation P01 | 20 | 2 tasks | 23 files |
 | Phase 02-mcp-server-vibe-phase-skill P01 | 2 | 2 tasks | 2 files |
+| Phase 02-mcp-server-vibe-phase-skill P00 | 4 | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -77,6 +78,8 @@ Recent decisions affecting current work:
 - [Phase 01-daemon-foundation P04]: DUMP_INTERVAL_MS env var (default 500ms) allows tests to set 100ms for fast snapshot delivery
 - [Phase 02-mcp-server-vibe-phase-skill]: RegisterMcpClient carries session_id: uuid::Uuid (typed, not String) to maintain type safety at IPC boundary
 - [Phase 02-mcp-server-vibe-phase-skill]: CompactRequestId in DaemonResponse is the reply to RequestCompact (not a new event type)
+- [Phase 02-mcp-server-vibe-phase-skill]: rmcp 1.5.0 + schemars 1.0 added as workspace deps — schemars 0.8 incompatible with rmcp 1.x
+- [Phase 02-mcp-server-vibe-phase-skill]: Non-exhaustive DaemonRequest/DaemonResponse variants return DaemonResponse::Error stub until Wave 1 implements them
 
 ### Pending Todos
 
@@ -91,6 +94,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-22T20:11:22.572Z
-Stopped at: Completed 02-mcp-server-vibe-phase-skill/02-01-PLAN.md
+Last session: 2026-04-22T20:13:12.443Z
+Stopped at: Completed 02-mcp-server-vibe-phase-skill/02-00-PLAN.md
 Resume file: None

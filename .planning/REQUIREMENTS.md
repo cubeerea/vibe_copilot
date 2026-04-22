@@ -69,9 +69,9 @@
 
 ### Skill
 
-- [ ] **SKIL-01**: `vibe-phase` CC skill teaches Claude to call `phase_start(phase_id, description, expected_steps)` at phase start
-- [ ] **SKIL-02**: `vibe-phase` CC skill teaches Claude to call `phase_complete(phase_id, summary, next_steps)` at phase end
-- [ ] **SKIL-03**: Skill prompt is self-contained and installable as a single file in `skills/vibe-phase/`
+- [x] **SKIL-01**: `vibe-phase` CC skill teaches Claude to call `phase_start(phase_id, description, expected_steps)` at phase start
+- [x] **SKIL-02**: `vibe-phase` CC skill teaches Claude to call `phase_complete(phase_id, summary, next_steps)` at phase end
+- [x] **SKIL-03**: Skill prompt is self-contained and installable as a single file in `skills/vibe-phase/`
 
 ### Distribution
 
@@ -159,9 +159,9 @@
 | AST-03 | Phase 5 | Pending |
 | AST-04 | Phase 5 | Pending |
 | AST-05 | Phase 5 | Pending |
-| SKIL-01 | Phase 2 | Pending |
-| SKIL-02 | Phase 2 | Pending |
-| SKIL-03 | Phase 2 | Pending |
+| SKIL-01 | Phase 2 | Complete |
+| SKIL-02 | Phase 2 | Complete |
+| SKIL-03 | Phase 2 | Complete |
 | DIST-01 | Phase 6 | Pending |
 | DIST-02 | Phase 6 | Pending |
 | DIST-03 | Phase 6 | Pending |
