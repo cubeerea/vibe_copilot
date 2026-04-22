@@ -43,12 +43,19 @@ Plans:
 **Depends on**: Phase 1
 **Requirements**: DAEM-04, METR-08, SKIL-01, SKIL-02, SKIL-03
 **Success Criteria** (what must be TRUE):
-  1. The daemon runs as an MCP stdio server registered in `~/.claude/settings.json` and exposes four tools: `phase_start`, `phase_complete`, `request_compact`, `session_state`
+  1. The daemon runs as an MCP stdio server registered in `~/.claude.json` and exposes four tools: `phase_start`, `phase_complete`, `request_compact`, `session_state`
   2. When Claude calls `phase_start(phase_id, description, expected_steps)` the daemon records the phase and `--dump` shows the current phase name and number immediately
   3. When Claude calls `phase_complete(phase_id, summary, next_steps)` the daemon captures the payload and makes it available to the compact pipeline (even before Phase 4 consumes it)
   4. Installing `skills/vibe-phase/` as a single file in a project causes Claude to call `phase_start` and `phase_complete` at sensible boundaries without further prompting
   5. `request_compact` and `session_state` return a request ID immediately (no call blocks longer than MCP's 60s timeout)
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+- [ ] 02-00-PLAN.md — Wave 0: vibe-mcp crate scaffold + all test stubs (Nyquist) + skills/vibe-phase/SKILL.md
+- [ ] 02-01-PLAN.md — Wave 1a: IPC type extensions (vibe-ipc) + Metrics phase fields (vibe-core)
+- [ ] 02-02-PLAN.md — Wave 1b: Session actor phase events + ingress McpConnectionMap routing
+- [ ] 02-03-PLAN.md — Wave 2: vibe-mcp binary — UdsClient + VibeMcpServer with 4 tools + e2e tests
+- [ ] 02-04-PLAN.md — Wave 3: --dump phase output + dump_shows_current_phase test + human checkpoint
 
 ### Phase 3: Tauri HUD + Alerts
 **Goal**: A user glances at a live HUD — in menubar, sidebar, or overlay mode — and sees every relevant metric plus visual/audio alerts at configured thresholds.
@@ -94,7 +101,7 @@ Plans:
   1. Each tagged release on GitHub ships signed binaries for macOS arm64, macOS x86_64, Linux x86_64, and Windows x86_64; macOS binaries are notarized and launch without Gatekeeper warnings
   2. `brew install vibe-copilot/tap/vibe-copilot` installs and runs the daemon on macOS and Linux
   3. `cargo install vibe-copilot` builds and installs successfully from crates.io (with the 8–10 min compile time documented)
-  4. The README walks a new user through exactly one line added to `~/.claude/settings.json` to register the MCP server, and the HUD is reachable within 60s of that change
+  4. The README walks a new user through exactly one line added to `~/.claude.json` to register the MCP server, and the HUD is reachable within 60s of that change
   5. The repository is public on GitHub under MIT with a contribution guide, and the `vibe-phase` skill is packaged as a single markdown file that installs with one file-copy
 **Plans**: TBD
 
@@ -105,8 +112,8 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Daemon Foundation | 1/4 | In Progress|  |
-| 2. MCP Server + vibe-phase Skill | 0/TBD | Not started | - |
+| 1. Daemon Foundation | 4/4 | Complete | 2026-04-21 |
+| 2. MCP Server + vibe-phase Skill | 0/5 | Not started | - |
 | 3. Tauri HUD + Alerts | 0/TBD | Not started | - |
 | 4. Compact Orchestrator | 0/TBD | Not started | - |
 | 5. AST-Aware Pruning | 0/TBD | Not started | - |
@@ -117,3 +124,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 *Granularity: standard (6 phases)*
 *Coverage: 52/52 v1 requirements mapped*
 *Phase 1 plans created: 2026-04-21*
+*Phase 2 plans created: 2026-04-21*
