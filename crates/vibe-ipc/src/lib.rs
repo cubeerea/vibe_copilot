@@ -17,6 +17,21 @@ pub enum DaemonRequest {
         context_window_used_pct: Option<f32>,
     },
     Ping,
+    RegisterMcpClient {
+        session_id: uuid::Uuid,
+    },
+    PhaseStart {
+        phase_id: String,
+        description: String,
+        expected_steps: u32,
+    },
+    PhaseComplete {
+        phase_id: String,
+        summary: String,
+        next_steps: String,
+    },
+    RequestCompact,
+    GetSnapshot,
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
@@ -25,6 +40,9 @@ pub enum DaemonResponse {
     Ack,
     Snapshot(vibe_core::SessionSnapshot),
     Error { message: String },
+    CompactRequestId {
+        request_id: String,
+    },
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
@@ -102,6 +120,89 @@ mod tests {
         let json = serde_json::to_string(&req).expect("serialize");
         let restored: DaemonRequest = serde_json::from_str(&json).expect("deserialize");
         assert!(matches!(restored, DaemonRequest::Ping));
+    }
+
+    #[test]
+    fn daemon_request_register_mcp_client_roundtrips() {
+        let id = uuid::Uuid::new_v4();
+        let req = DaemonRequest::RegisterMcpClient { session_id: id };
+        let json = serde_json::to_string(&req).expect("serialize");
+        let restored: DaemonRequest = serde_json::from_str(&json).expect("deserialize");
+        match restored {
+            DaemonRequest::RegisterMcpClient { session_id } => assert_eq!(session_id, id),
+            other => panic!("Wrong variant: {:?}", other),
+        }
+    }
+
+    #[test]
+    fn daemon_request_phase_start_roundtrips() {
+        let req = DaemonRequest::PhaseStart {
+            phase_id: "auth-jwt".to_string(),
+            description: "Add JWT validation middleware".to_string(),
+            expected_steps: 5,
+        };
+        let json = serde_json::to_string(&req).expect("serialize");
+        let restored: DaemonRequest = serde_json::from_str(&json).expect("deserialize");
+        match restored {
+            DaemonRequest::PhaseStart { phase_id, description, expected_steps } => {
+                assert_eq!(phase_id, "auth-jwt");
+                assert_eq!(description, "Add JWT validation middleware");
+                assert_eq!(expected_steps, 5);
+            }
+            other => panic!("Wrong variant: {:?}", other),
+        }
+    }
+
+    #[test]
+    fn daemon_request_phase_complete_roundtrips() {
+        let req = DaemonRequest::PhaseComplete {
+            phase_id: "auth-jwt".to_string(),
+            summary: "JWT middleware implemented".to_string(),
+            next_steps: "Add refresh token support".to_string(),
+        };
+        let json = serde_json::to_string(&req).expect("serialize");
+        let restored: DaemonRequest = serde_json::from_str(&json).expect("deserialize");
+        match restored {
+            DaemonRequest::PhaseComplete { phase_id, summary, next_steps } => {
+                assert_eq!(phase_id, "auth-jwt");
+                assert_eq!(summary, "JWT middleware implemented");
+                assert_eq!(next_steps, "Add refresh token support");
+            }
+            other => panic!("Wrong variant: {:?}", other),
+        }
+    }
+
+    #[test]
+    fn daemon_request_request_compact_serializes_correctly() {
+        let req = DaemonRequest::RequestCompact;
+        let json = serde_json::to_string(&req).expect("serialize");
+        assert_eq!(json, r#"{"kind":"request_compact"}"#);
+        let restored: DaemonRequest = serde_json::from_str(&json).expect("deserialize");
+        assert!(matches!(restored, DaemonRequest::RequestCompact));
+    }
+
+    #[test]
+    fn daemon_request_get_snapshot_serializes_correctly() {
+        let req = DaemonRequest::GetSnapshot;
+        let json = serde_json::to_string(&req).expect("serialize");
+        assert_eq!(json, r#"{"kind":"get_snapshot"}"#);
+        let restored: DaemonRequest = serde_json::from_str(&json).expect("deserialize");
+        assert!(matches!(restored, DaemonRequest::GetSnapshot));
+    }
+
+    #[test]
+    fn daemon_response_compact_request_id_roundtrips() {
+        let resp = DaemonResponse::CompactRequestId {
+            request_id: "req-abc-123".to_string(),
+        };
+        let json = serde_json::to_string(&resp).expect("serialize");
+        let restored: DaemonResponse = serde_json::from_str(&json).expect("deserialize");
+        match restored {
+            DaemonResponse::CompactRequestId { request_id } => {
+                assert_eq!(request_id, "req-abc-123");
+            }
+            other => panic!("Wrong variant: {:?}", other),
+        }
     }
 
     #[test]
