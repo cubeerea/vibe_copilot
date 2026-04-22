@@ -377,10 +377,92 @@ async fn e2e_daemon_survives_session_end_and_new_session() {
     );
 }
 
+/// METR-08: dump snapshot includes current_phase_id after PhaseStart via MCP connection.
 #[tokio::test]
-#[ignore = "wave 3: phase metrics not yet in dump output"]
 async fn dump_shows_current_phase() {
-    todo!("implement in 02-04-PLAN.md")
+    let daemon = TestDaemon::spawn().await;
+    let session_id = Uuid::new_v4();
+
+    // Step 1: Create the session actor by sending a SessionStart hook (raw payload path).
+    daemon
+        .send_hook(
+            &serde_json::json!({
+                "hook_event_name": "SessionStart",
+                "session_id": session_id,
+                "transcript_path": "/tmp/dump-phase-test.jsonl",
+                "cwd": "/tmp",
+                "permission_mode": "default",
+                "source": "test"
+            })
+            .to_string(),
+        )
+        .await
+        .expect("send SessionStart hook");
+
+    // Give the session actor time to start
+    tokio::time::sleep(std::time::Duration::from_millis(150)).await;
+
+    // Step 2: Open a persistent MCP connection, register it, then send PhaseStart.
+    // RegisterMcpClient + PhaseStart must share the same connection so the server
+    // can look up conn_id -> session_id in mcp_map.
+    let name = daemon
+        .socket_path
+        .clone()
+        .to_fs_name::<GenericFilePath>()
+        .unwrap()
+        .into_owned();
+    let stream = interprocess::local_socket::tokio::Stream::connect(name)
+        .await
+        .unwrap();
+    let mut framed = Framed::new(stream, LengthDelimitedCodec::new());
+
+    // RegisterMcpClient — maps this connection to session_id in daemon's mcp_map
+    let reg = DaemonRequest::RegisterMcpClient { session_id };
+    framed
+        .send(Bytes::from(serde_json::to_vec(&reg).unwrap()))
+        .await
+        .unwrap();
+    let frame = framed.next().await.unwrap().unwrap();
+    let resp: DaemonResponse = serde_json::from_slice(&frame).unwrap();
+    assert!(
+        matches!(resp, DaemonResponse::Ack),
+        "RegisterMcpClient must Ack, got: {:?}",
+        resp
+    );
+
+    // PhaseStart — requires prior RegisterMcpClient on the same connection
+    let phase_start = DaemonRequest::PhaseStart {
+        phase_id: "e2e-dump-phase".to_string(),
+        description: "E2E dump phase test".to_string(),
+        expected_steps: 2,
+    };
+    framed
+        .send(Bytes::from(serde_json::to_vec(&phase_start).unwrap()))
+        .await
+        .unwrap();
+    let frame = framed.next().await.unwrap().unwrap();
+    let resp: DaemonResponse = serde_json::from_slice(&frame).unwrap();
+    assert!(
+        matches!(resp, DaemonResponse::Ack),
+        "PhaseStart must Ack, got: {:?}",
+        resp
+    );
+
+    // Step 3: Get snapshot and verify current_phase_id is set.
+    let snapshot = daemon
+        .get_snapshot(session_id)
+        .await
+        .expect("get snapshot after PhaseStart");
+    assert_eq!(
+        snapshot.metrics.current_phase_id.as_deref(),
+        Some("e2e-dump-phase"),
+        "dump snapshot must show current_phase_id after PhaseStart"
+    );
+    assert_eq!(
+        snapshot.metrics.current_phase_name.as_deref(),
+        Some("E2E dump phase test"),
+        "dump snapshot must show current_phase_name after PhaseStart"
+    );
 }
 
 // ---- Helpers ----

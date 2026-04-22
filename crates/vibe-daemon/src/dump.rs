@@ -49,6 +49,13 @@ pub async fn run_dump(session_id_str: &str) -> anyhow::Result<()> {
                         let line = serde_json::to_string(&snapshot)?;
                         writeln!(stdout, "{}", line)?;
                         stdout.flush()?;
+                        // Phase summary to stderr for human readability (not part of JSONL machine output)
+                        if let Some(ref phase_id) = snapshot.metrics.current_phase_id {
+                            let phase_name = snapshot.metrics.current_phase_name
+                                .as_deref()
+                                .unwrap_or("(no description)");
+                            eprintln!("[vibe] current phase: {} — {}", phase_id, phase_name);
+                        }
                     }
                     Ok(DaemonResponse::Error { message }) => {
                         eprintln!("daemon error: {}", message);
