@@ -4724,6 +4724,7 @@ dependencies = [
  "tauri-plugin-positioner",
  "tauri-plugin-store",
  "tauri-plugin-window-state",
+ "tempfile",
  "tokio",
  "tokio-util",
  "tracing",
