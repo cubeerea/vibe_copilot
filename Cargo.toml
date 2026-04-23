@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/vibe-core", "crates/vibe-ipc", "crates/vibe-hook", "crates/vibe-daemon", "crates/vibe-cli", "crates/vibe-mcp"]
+members = ["crates/vibe-core", "crates/vibe-ipc", "crates/vibe-hook", "crates/vibe-daemon", "crates/vibe-cli", "crates/vibe-mcp", "crates/vibe-hud"]
 
 [workspace.package]
 version = "0.1.0"

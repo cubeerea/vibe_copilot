@@ -1,5 +1,7 @@
 //! vibe-core: Shared domain types used across all vibe-copilot crates.
 
+pub mod pricing;
+
 pub type SessionId = uuid::Uuid;
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -26,6 +28,8 @@ pub struct Metrics {
     pub current_phase_id: Option<String>,
     /// METR-08: Current phase description set by phase_start. Maps to Metrics.current_phase_name.
     pub current_phase_name: Option<String>,
+    /// METR-05: Estimated USD cost based on token counts. None when not in API mode.
+    pub cost_usd: Option<f64>,
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -68,6 +72,7 @@ mod tests {
         assert_eq!(m.jsonl_parse_errors_total, 0);
         assert!(m.current_phase_id.is_none());
         assert!(m.current_phase_name.is_none());
+        assert!(m.cost_usd.is_none());
     }
 
     #[test]
