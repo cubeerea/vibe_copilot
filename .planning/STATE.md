@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 03-tauri-hud-memory-graph-01-PLAN.md
-last_updated: "2026-04-23T07:11:51.552Z"
+stopped_at: Completed 03-tauri-hud-memory-graph 03-00-PLAN.md
+last_updated: "2026-04-23T07:12:47.148Z"
 last_activity: 2026-04-22 — Phase 2 complete + pivot applied (GSD extension reframe)
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 16
-  completed_plans: 10
+  completed_plans: 11
   percent: 40
 ---
 
@@ -57,6 +57,7 @@ Progress: [████░░░░░░] 40% (Phases 1–2 complete)
 | Phase 02-mcp-server-vibe-phase-skill P03 | 5 | 2 tasks | 4 files |
 | Phase 02-mcp-server-vibe-phase-skill P04 | 30 | 2 tasks | 11 files |
 | Phase 03-tauri-hud-memory-graph P01 | 5 | 2 tasks | 4 files |
+| Phase 03-tauri-hud-memory-graph P00 | 6 | 2 tasks | 23 files |
 
 ## Accumulated Context
 
@@ -104,6 +105,9 @@ Recent decisions affecting current work:
 - [Deferred — Phase 4]: SKILL.md copy update (mentions "compact" in examples) — cosmetic; update in Phase 4
 - [Phase 03-tauri-hud-memory-graph]: Tray label is frontend-driven (update_tray_pct command) not Rust-loop-driven — frontend already has snapshot data, simpler than Arc<Mutex<TrayIcon>>
 - [Phase 03-tauri-hud-memory-graph]: daemon_socket_path in DaemonClient respects VIBE_SOCKET_PATH env var override — mirrors vibe-daemon behavior for test isolation
+- [Phase 03-tauri-hud-memory-graph]: Tauri macos-private-api feature must match macOSPrivateApi in tauri.conf.json — build script validates feature parity at compile time
+- [Phase 03-tauri-hud-memory-graph]: TrayIcon placeholder requires 1x1 RGBA PNG (tauri::generate_context! validates icon format at compile time, rejects RGB)
+- [Phase 03-tauri-hud-memory-graph]: pricing::cost_usd() uses string contains() match on model name for forward-compatible version handling
 
 ### Pending Todos
 
@@ -124,6 +128,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-23T07:11:51.550Z
-Stopped at: Completed 03-tauri-hud-memory-graph-01-PLAN.md
+Last session: 2026-04-23T07:12:47.146Z
+Stopped at: Completed 03-tauri-hud-memory-graph 03-00-PLAN.md
 Resume file: None
