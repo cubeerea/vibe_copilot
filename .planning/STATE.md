@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 03-tauri-hud-memory-graph 03-02-PLAN.md
-last_updated: "2026-04-23T07:16:52.535Z"
+stopped_at: Completed 03-tauri-hud-memory-graph 03-03-PLAN.md
+last_updated: "2026-04-23T07:39:55.860Z"
 last_activity: 2026-04-22 — Phase 2 complete + pivot applied (GSD extension reframe)
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 16
-  completed_plans: 12
+  completed_plans: 13
   percent: 40
 ---
 
@@ -59,6 +59,7 @@ Progress: [████░░░░░░] 40% (Phases 1–2 complete)
 | Phase 03-tauri-hud-memory-graph P01 | 5 | 2 tasks | 4 files |
 | Phase 03-tauri-hud-memory-graph P00 | 6 | 2 tasks | 23 files |
 | Phase 03-tauri-hud-memory-graph P02 | 8 | 2 tasks | 3 files |
+| Phase 03-tauri-hud-memory-graph PP03 | 90 | 1 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -111,6 +112,9 @@ Recent decisions affecting current work:
 - [Phase 03-tauri-hud-memory-graph]: pricing::cost_usd() uses string contains() match on model name for forward-compatible version handling
 - [Phase 03-tauri-hud-memory-graph]: apply_overlay uses vibrancy blur not set_transparent — true transparency fails in production DMG (tauri#13415)
 - [Phase 03-tauri-hud-memory-graph]: Display mode persisted to tauri-plugin-store settings.json; default is menubar when key absent
+- [Phase 03-tauri-hud-memory-graph]: vitest v3 required over v2: v2 bundled Vite 5 conflicting with @sveltejs/vite-plugin-svelte 5.x (Vite 6 required)
+- [Phase 03-tauri-hud-memory-graph]: svelteTesting() requires resolve.conditions:['node'] in user vitest.config so it can insert 'browser' before 'node' — without it, Svelte resolves to SSR entry in jsdom tests
+- [Phase 03-tauri-hud-memory-graph]: CostPanel uses {#if visible} conditional render (not CSS display:none) so DOM absence assertions work in tests
 
 ### Pending Todos
 
@@ -131,6 +135,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-23T07:16:52.533Z
-Stopped at: Completed 03-tauri-hud-memory-graph 03-02-PLAN.md
+Last session: 2026-04-23T07:39:55.857Z
+Stopped at: Completed 03-tauri-hud-memory-graph 03-03-PLAN.md
 Resume file: None
