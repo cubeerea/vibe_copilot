@@ -115,7 +115,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Daemon Foundation | 4/4 | Complete | 2026-04-21 |
 | 2. MCP Server + vibe-phase Skill | 5/5 | Complete | 2026-04-22 |
-| 3. Tauri HUD + Memory Graph | 1/7 | In Progress|  |
+| 3. Tauri HUD + Memory Graph | 3/7 | In Progress|  |
 | 4. Clear Orchestrator | 0/TBD | Not started | - |
 | 5. Distribution | 0/TBD | Not started | - |
 

@@ -26,7 +26,7 @@
 - [ ] **METR-02**: Computes weekly rate-limit % from CC `/status` JSON
 - [ ] **METR-03**: Computes context window % filled from JSONL turn-token sums vs. model max
 - [ ] **METR-04**: Computes tokens/minute as a rolling 60-second window from hook events (sparkline data)
-- [ ] **METR-05**: Computes running $ cost (API mode only): token count × model pricing config
+- [x] **METR-05**: Computes running $ cost (API mode only): token count × model pricing config
 - [ ] **METR-06**: Tracks active skill/agent name and elapsed time from PreToolUse payload
 - [ ] **METR-07**: Tracks MCP tool in-flight (PreToolUse → PostToolUse delta)
 - [x] **METR-08**: Tracks current phase name and number when `phase_start` MCP call received
@@ -34,11 +34,11 @@
 ### HUD Display
 
 - [x] **HUD-01**: Menubar icon mode (default): shows usage % + alert dot in system menubar; click expands full dashboard
-- [ ] **HUD-02**: Dockable sidebar mode: snaps to screen edge, persistent panel
-- [ ] **HUD-03**: Transparent overlay mode: semi-transparent, click-through when idle, opaque on alert
-- [ ] **HUD-04**: Dashboard panels show: session usage bar + time-to-reset, weekly rate-limit bar, context window % + turn count, tokens/min sparkline, active skill/agent + elapsed, MCP tool in flight, current phase
-- [ ] **HUD-05**: API mode panel shows: running $ total + per-hour burn rate (shown only when user sets api_mode=true in config)
-- [ ] **HUD-06**: User can switch between display modes via HUD settings
+- [x] **HUD-02**: Dockable sidebar mode: snaps to screen edge, persistent panel
+- [x] **HUD-03**: Transparent overlay mode: semi-transparent, click-through when idle, opaque on alert
+- [x] **HUD-04**: Dashboard panels show: session usage bar + time-to-reset, weekly rate-limit bar, context window % + turn count, tokens/min sparkline, active skill/agent + elapsed, MCP tool in flight, current phase
+- [x] **HUD-05**: API mode panel shows: running $ total + per-hour burn rate (shown only when user sets api_mode=true in config)
+- [x] **HUD-06**: User can switch between display modes via HUD settings
 
 ### Memory Graph
 
@@ -49,18 +49,18 @@
 
 ### Visualization
 
-- [ ] **VIZ-01**: HUD includes a memory graph panel showing phase-flow diagram: phases as clusters, artifact files as nodes within each cluster, edges between phases
-- [ ] **VIZ-02**: HUD includes a `.md` artifact browser: clicking a node in the graph panel opens the file content in an inline viewer
-- [ ] **VIZ-03**: Phase-flow diagram highlights the current active phase (from `phase_start` MCP call)
+- [x] **VIZ-01**: HUD includes a memory graph panel showing phase-flow diagram: phases as clusters, artifact files as nodes within each cluster, edges between phases
+- [x] **VIZ-02**: HUD includes a `.md` artifact browser: clicking a node in the graph panel opens the file content in an inline viewer
+- [x] **VIZ-03**: Phase-flow diagram highlights the current active phase (from `phase_start` MCP call)
 
 ### Alert System
 
-- [ ] **ALRT-01**: In-window flash + color shift when session usage reaches 80% (amber) and 90% (red, pulsing)
-- [ ] **ALRT-02**: In-window flash + color shift when weekly rate-limit reaches 80%/90%
-- [ ] **ALRT-03**: Informational indicator (no flash, no auto-action) when context window reaches 50% — user decides whether to wait for next phase boundary
-- [ ] **ALRT-04**: Configurable sound alert: chime at 80%, sharper tone at 90%; user-selectable sound file
-- [ ] **ALRT-05**: User can mute sound alerts per-session without disabling visual alerts
-- [ ] **ALRT-06**: User can configure $ cost alert thresholds (API mode only)
+- [x] **ALRT-01**: In-window flash + color shift when session usage reaches 80% (amber) and 90% (red, pulsing)
+- [x] **ALRT-02**: In-window flash + color shift when weekly rate-limit reaches 80%/90%
+- [x] **ALRT-03**: Informational indicator (no flash, no auto-action) when context window reaches 50% — user decides whether to wait for next phase boundary
+- [x] **ALRT-04**: Configurable sound alert: chime at 80%, sharper tone at 90%; user-selectable sound file
+- [x] **ALRT-05**: User can mute sound alerts per-session without disabling visual alerts
+- [x] **ALRT-06**: User can configure $ cost alert thresholds (API mode only)
 
 ### Clear Orchestrator
 
@@ -146,29 +146,29 @@
 | METR-02 | Phase 1 | Pending |
 | METR-03 | Phase 1 | Pending |
 | METR-04 | Phase 1 | Pending |
-| METR-05 | Phase 3 | Pending |
+| METR-05 | Phase 3 | Complete |
 | METR-06 | Phase 1 | Pending |
 | METR-07 | Phase 1 | Pending |
 | METR-08 | Phase 2 | Complete |
 | HUD-01 | Phase 3 | Complete |
-| HUD-02 | Phase 3 | Pending |
-| HUD-03 | Phase 3 | Pending |
-| HUD-04 | Phase 3 | Pending |
-| HUD-05 | Phase 3 | Pending |
-| HUD-06 | Phase 3 | Pending |
+| HUD-02 | Phase 3 | Complete |
+| HUD-03 | Phase 3 | Complete |
+| HUD-04 | Phase 3 | Complete |
+| HUD-05 | Phase 3 | Complete |
+| HUD-06 | Phase 3 | Complete |
 | MEM-01 | Phase 4 | Pending |
 | MEM-02 | Phase 4 | Pending |
 | MEM-03 | Phase 4 | Pending |
 | MEM-04 | Phase 4 | Pending |
-| VIZ-01 | Phase 3 | Pending |
-| VIZ-02 | Phase 3 | Pending |
-| VIZ-03 | Phase 3 | Pending |
-| ALRT-01 | Phase 3 | Pending |
-| ALRT-02 | Phase 3 | Pending |
-| ALRT-03 | Phase 3 | Pending |
-| ALRT-04 | Phase 3 | Pending |
-| ALRT-05 | Phase 3 | Pending |
-| ALRT-06 | Phase 3 | Pending |
+| VIZ-01 | Phase 3 | Complete |
+| VIZ-02 | Phase 3 | Complete |
+| VIZ-03 | Phase 3 | Complete |
+| ALRT-01 | Phase 3 | Complete |
+| ALRT-02 | Phase 3 | Complete |
+| ALRT-03 | Phase 3 | Complete |
+| ALRT-04 | Phase 3 | Complete |
+| ALRT-05 | Phase 3 | Complete |
+| ALRT-06 | Phase 3 | Complete |
 | CLEAR-01 | Phase 4 | Pending |
 | CLEAR-02 | Phase 4 | Pending |
 | CLEAR-04 | Phase 4 | Pending |
