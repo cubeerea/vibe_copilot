@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 03-tauri-hud-memory-graph 03-03-PLAN.md
-last_updated: "2026-04-23T07:39:55.860Z"
+stopped_at: Completed 03-tauri-hud-memory-graph 03-05-PLAN.md
+last_updated: "2026-04-23T07:46:30.015Z"
 last_activity: 2026-04-22 — Phase 2 complete + pivot applied (GSD extension reframe)
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 16
-  completed_plans: 13
+  completed_plans: 14
   percent: 40
 ---
 
@@ -60,6 +60,7 @@ Progress: [████░░░░░░] 40% (Phases 1–2 complete)
 | Phase 03-tauri-hud-memory-graph P00 | 6 | 2 tasks | 23 files |
 | Phase 03-tauri-hud-memory-graph P02 | 8 | 2 tasks | 3 files |
 | Phase 03-tauri-hud-memory-graph PP03 | 90 | 1 tasks | 14 files |
+| Phase 03-tauri-hud-memory-graph P05 | 3 | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -115,6 +116,8 @@ Recent decisions affecting current work:
 - [Phase 03-tauri-hud-memory-graph]: vitest v3 required over v2: v2 bundled Vite 5 conflicting with @sveltejs/vite-plugin-svelte 5.x (Vite 6 required)
 - [Phase 03-tauri-hud-memory-graph]: svelteTesting() requires resolve.conditions:['node'] in user vitest.config so it can insert 'browser' before 'node' — without it, Svelte resolves to SSR entry in jsdom tests
 - [Phase 03-tauri-hud-memory-graph]: CostPanel uses {#if visible} conditional render (not CSS display:none) so DOM absence assertions work in tests
+- [Phase 03-tauri-hud-memory-graph]: get_planning_dir uses VIBE_PLANNING_DIR env var first then walk-up CWD strategy — never raw CWD join (macOS app bundle sets CWD to /)
+- [Phase 03-tauri-hud-memory-graph]: build_graph returns empty nodes/edges for nonexistent planning dir (safe default, not Err) — frontend renders empty graph gracefully
 
 ### Pending Todos
 
@@ -135,6 +138,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-23T07:39:55.857Z
-Stopped at: Completed 03-tauri-hud-memory-graph 03-03-PLAN.md
+Last session: 2026-04-23T07:46:30.012Z
+Stopped at: Completed 03-tauri-hud-memory-graph 03-05-PLAN.md
 Resume file: None
