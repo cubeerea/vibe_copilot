@@ -131,6 +131,9 @@ pub fn update_tray_pct(pct: Option<f32>, app: tauri::AppHandle) {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+    use tempfile::TempDir;
+
     #[test]
     fn test_set_display_mode_stub() {
         // Integration test requires a running Tauri app with the "hud" WebviewWindow.
@@ -142,13 +145,73 @@ mod tests {
         // Cannot be tested in unit context; verified manually in running app.
     }
 
-    #[test]
-    fn test_build_graph_stub() {
-        // Placeholder — real test created in Plan 06
+    #[tokio::test]
+    async fn test_build_graph_empty_dir() {
+        let tmp = TempDir::new().unwrap();
+        let phases = tmp.path().join("phases");
+        std::fs::create_dir_all(&phases).unwrap();
+        let result = build_graph(tmp.path().to_string_lossy().to_string()).await.unwrap();
+        assert_eq!(result["nodes"].as_array().unwrap().len(), 0);
     }
 
-    #[test]
-    fn test_read_artifact_stub() {
-        // Placeholder — real test created in Plan 06
+    #[tokio::test]
+    async fn test_build_graph_nonexistent_planning_dir() {
+        let result = build_graph("/nonexistent/planning".to_string()).await.unwrap();
+        assert_eq!(result["nodes"].as_array().unwrap().len(), 0);
+    }
+
+    #[tokio::test]
+    async fn test_build_graph_single_phase_with_artifacts() {
+        let tmp = TempDir::new().unwrap();
+        let phase_dir = tmp.path().join("phases").join("01-daemon-foundation");
+        std::fs::create_dir_all(&phase_dir).unwrap();
+        std::fs::write(phase_dir.join("01-PLAN.md"), "# Plan").unwrap();
+        std::fs::write(phase_dir.join("01-RESEARCH.md"), "# Research").unwrap();
+
+        let result = build_graph(tmp.path().to_string_lossy().to_string()).await.unwrap();
+        let nodes = result["nodes"].as_array().unwrap();
+
+        // 1 phase node + 2 artifact nodes = 3
+        assert_eq!(nodes.len(), 3);
+
+        let phase_node = nodes.iter().find(|n| n["type"] == "phaseGroup").unwrap();
+        assert_eq!(phase_node["id"], "phase-01-daemon-foundation");
+
+        let artifact_nodes: Vec<_> = nodes.iter().filter(|n| n["type"] == "artifact").collect();
+        assert_eq!(artifact_nodes.len(), 2);
+        // Artifact nodes must have parentId matching phase node id
+        for art in &artifact_nodes {
+            assert_eq!(art["parentId"], "phase-01-daemon-foundation");
+        }
+    }
+
+    #[tokio::test]
+    async fn test_build_graph_edges_between_phases() {
+        let tmp = TempDir::new().unwrap();
+        for phase in &["01-alpha", "02-beta"] {
+            let dir = tmp.path().join("phases").join(phase);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("plan.md"), "").unwrap();
+        }
+        let result = build_graph(tmp.path().to_string_lossy().to_string()).await.unwrap();
+        let edges = result["edges"].as_array().unwrap();
+        assert_eq!(edges.len(), 1);
+        assert_eq!(edges[0]["source"], "phase-01-alpha");
+        assert_eq!(edges[0]["target"], "phase-02-beta");
+    }
+
+    #[tokio::test]
+    async fn test_read_artifact_file_success() {
+        let tmp = TempDir::new().unwrap();
+        let file = tmp.path().join("test.md");
+        std::fs::write(&file, "# Hello").unwrap();
+        let content = read_artifact_file(file.to_string_lossy().to_string()).await.unwrap();
+        assert_eq!(content, "# Hello");
+    }
+
+    #[tokio::test]
+    async fn test_read_artifact_file_missing() {
+        let result = read_artifact_file("/nonexistent/file.md".to_string()).await;
+        assert!(result.is_err());
     }
 }
