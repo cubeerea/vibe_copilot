@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: "Checkpoint: 03-tauri-hud-memory-graph 03-06 Task 2 — awaiting production DMG human verify"
-last_updated: "2026-04-23T07:51:22.364Z"
+stopped_at: Completed 03-tauri-hud-memory-graph 03-06-PLAN.md — Phase 3 complete
+last_updated: "2026-04-23T21:46:12.980Z"
 last_activity: 2026-04-22 — Phase 2 complete + pivot applied (GSD extension reframe)
 progress:
   total_phases: 5
@@ -63,6 +63,7 @@ Progress: [████░░░░░░] 40% (Phases 1–2 complete)
 | Phase 03-tauri-hud-memory-graph P05 | 3 | 2 tasks | 9 files |
 | Phase 03-tauri-hud-memory-graph P04 | 6 | 2 tasks | 10 files |
 | Phase 03-tauri-hud-memory-graph PP06 | 22 | 1 tasks | 1 files |
+| Phase 03-tauri-hud-memory-graph P06 | 25 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -123,6 +124,8 @@ Recent decisions affecting current work:
 - [Phase 03-tauri-hud-memory-graph]: resetAudioContext() exported from audio.ts for test singleton isolation — simpler than vi.resetModules() + re-import pattern
 - [Phase 03-tauri-hud-memory-graph]: LazyStore mocked in component tests via vi.mock('@tauri-apps/plugin-store') to prevent Tauri IPC errors in jsdom
 - [Phase 03-tauri-hud-memory-graph]: ALRT-06 cost alert thresholds implemented as number inputs in CostPanel, persisted on change event to settings.json
+- [Phase 03-tauri-hud-memory-graph]: Display mode restore correctly in Rust main.rs startup — no frontend duplicate needed, avoids race condition
+- [Phase 03-tauri-hud-memory-graph]: All Phase 3 integration wiring complete from Plans 02-05 — Task 1 verified without rewrites
 
 ### Pending Todos
 
@@ -143,6 +146,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-23T07:51:16.311Z
-Stopped at: Checkpoint: 03-tauri-hud-memory-graph 03-06 Task 2 — awaiting production DMG human verify
+Last session: 2026-04-23T21:46:12.978Z
+Stopped at: Completed 03-tauri-hud-memory-graph 03-06-PLAN.md — Phase 3 complete
 Resume file: None
