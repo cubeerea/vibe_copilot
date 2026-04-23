@@ -33,7 +33,7 @@
 
 ### HUD Display
 
-- [ ] **HUD-01**: Menubar icon mode (default): shows usage % + alert dot in system menubar; click expands full dashboard
+- [x] **HUD-01**: Menubar icon mode (default): shows usage % + alert dot in system menubar; click expands full dashboard
 - [ ] **HUD-02**: Dockable sidebar mode: snaps to screen edge, persistent panel
 - [ ] **HUD-03**: Transparent overlay mode: semi-transparent, click-through when idle, opaque on alert
 - [ ] **HUD-04**: Dashboard panels show: session usage bar + time-to-reset, weekly rate-limit bar, context window % + turn count, tokens/min sparkline, active skill/agent + elapsed, MCP tool in flight, current phase
@@ -150,7 +150,7 @@
 | METR-06 | Phase 1 | Pending |
 | METR-07 | Phase 1 | Pending |
 | METR-08 | Phase 2 | Complete |
-| HUD-01 | Phase 3 | Pending |
+| HUD-01 | Phase 3 | Complete |
 | HUD-02 | Phase 3 | Pending |
 | HUD-03 | Phase 3 | Pending |
 | HUD-04 | Phase 3 | Pending |
