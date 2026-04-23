@@ -1,0 +1,27 @@
+{
+  "name": "vibe-hud-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-store": "^2",
+    "@tauri-apps/plugin-positioner": "^2",
+    "@tauri-apps/plugin-window-state": "^2",
+    "@xyflow/svelte": "^1.5.0",
+    "sparkline-svelte": "latest"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^5",
+    "svelte": "^5",
+    "vite": "^6",
+    "vitest": "^2",
+    "@testing-library/svelte": "^5",
+    "jsdom": "^25"
+  }
+}
