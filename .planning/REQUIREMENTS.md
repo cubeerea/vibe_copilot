@@ -1,9 +1,14 @@
 # Requirements: Vibe Copilot
 
 **Defined:** 2026-04-19
-**Core Value:** A CC power user glances at the HUD and trusts the tool to auto-compact cleanly at the next phase boundary — never losing state mid-implementation.
+**Pivoted:** 2026-04-22 — reframed as GSD extension (auto-clear + memory graph; AST pruning removed)
+**Core Value:** A GSD user finishes a phase, sees the countdown, the session clears cleanly, and the HUD shows the graph of decisions and summaries that carried forward.
 
 ## v1 Requirements
+
+### GSD Integration
+
+- [x] **GSD-01**: Daemon refuses to start without `.planning/` directory present; exits with clear error message and install instructions
 
 ### Daemon Core
 
@@ -13,7 +18,7 @@
 - [x] **DAEM-04**: Daemon runs as MCP stdio server exposing: `phase_start`, `phase_complete`, `request_compact`, `session_state` tools
 - [ ] **DAEM-05**: Daemon tails the Claude Code JSONL transcript and aggregates token counts per turn
 - [x] **DAEM-06**: Daemon runs as a persistent background process; CC sessions connect via hooks without requiring daemon restart
-- [ ] **DAEM-07**: Daemon logs compact events to `~/.vibe-copilot/history/<session_id>/compacts.jsonl`
+- [ ] **DAEM-07**: Daemon logs clear events to `~/.vibe-copilot/history/<session_id>/clears.jsonl` with: session_id, timestamp, trigger reason, graph-snapshot pointer
 
 ### Metrics Engine
 
@@ -35,37 +40,45 @@
 - [ ] **HUD-05**: API mode panel shows: running $ total + per-hour burn rate (shown only when user sets api_mode=true in config)
 - [ ] **HUD-06**: User can switch between display modes via HUD settings
 
+### Memory Graph
+
+- [ ] **MEM-01**: Daemon builds per-project memory graph from `.planning/phases/*/` artifacts: PLAN.md, SUMMARY.md, VERIFICATION.md, CONTEXT.md, RESEARCH.md files become nodes; phase dependency order becomes edges
+- [ ] **MEM-02**: Graph also ingests `.planning/STATE.md` and `.planning/ROADMAP.md` as root nodes
+- [ ] **MEM-03**: Graph is rebuilt incrementally on every `.planning/` file write (inotify/kqueue watch)
+- [ ] **MEM-04**: Graph data is persisted to `~/.vibe-copilot/graph/<project_id>/graph.json` between sessions
+
+### Visualization
+
+- [ ] **VIZ-01**: HUD includes a memory graph panel showing phase-flow diagram: phases as clusters, artifact files as nodes within each cluster, edges between phases
+- [ ] **VIZ-02**: HUD includes a `.md` artifact browser: clicking a node in the graph panel opens the file content in an inline viewer
+- [ ] **VIZ-03**: Phase-flow diagram highlights the current active phase (from `phase_start` MCP call)
+
 ### Alert System
 
 - [ ] **ALRT-01**: In-window flash + color shift when session usage reaches 80% (amber) and 90% (red, pulsing)
 - [ ] **ALRT-02**: In-window flash + color shift when weekly rate-limit reaches 80%/90%
-- [ ] **ALRT-03**: In-window flash when context window reaches 50%
+- [ ] **ALRT-03**: Informational indicator (no flash, no auto-action) when context window reaches 50% — user decides whether to wait for next phase boundary
 - [ ] **ALRT-04**: Configurable sound alert: chime at 80%, sharper tone at 90%; user-selectable sound file
 - [ ] **ALRT-05**: User can mute sound alerts per-session without disabling visual alerts
 - [ ] **ALRT-06**: User can configure $ cost alert thresholds (API mode only)
 
-### Phase-Aware Compaction
+### Clear Orchestrator
 
-- [ ] **COMP-01**: Daemon detects phase boundary from `phase_complete` MCP call (primary signal)
-- [ ] **COMP-02**: Daemon detects phase boundary via heuristic fallback: plan-mode output matching `"Phase N complete"` pattern
-- [ ] **COMP-03**: Daemon triggers compaction when context window crosses 50% (if no phase boundary fires first)
-- [ ] **COMP-04**: Daemon triggers emergency checkpoint when session usage crosses 90%
-- [ ] **COMP-05**: Pre-compact ritual: inject summary prompt into CC via hook `additionalContext`: "I'm about to compact. Enter plan mode and summarize our exact progress and the next 3 specific steps."
-- [ ] **COMP-06**: Daemon waits up to 90s for Claude's plan-mode response; advances on response event (not wall-clock polling)
-- [ ] **COMP-07**: Daemon parses plan-mode response and extracts: feature, architectural decisions, constraints, active bug state, file paths, next 3 steps
-- [ ] **COMP-08**: Daemon issues templated `/compact` with preservation fields populated from parsed response
-- [ ] **COMP-09**: Compact ritual queues if injection arrives mid-tool-call; fires on PostToolUse
-- [ ] **COMP-10**: Fallback: if Claude doesn't respond within 90s, runs generic compact template and logs warning in HUD
-- [ ] **COMP-11**: Compact failure shows red banner in HUD with manual `/compact` prompt
-- [ ] **COMP-12**: Each compact event logged to `compacts.jsonl` with: session_id, timestamp, trigger reason, preserved fields
+- [ ] **CLEAR-01**: Daemon detects phase boundary from `phase_complete` MCP call (primary signal)
+- [ ] **CLEAR-02**: Daemon detects phase boundary via `.planning/` file-watcher: new `XX-VERIFICATION.md` write triggers secondary detection (for non-MCP sessions)
+- [ ] **CLEAR-04**: Daemon triggers emergency checkpoint when session usage crosses 90%
+- [ ] **CLEAR-05**: Pre-clear ritual: take graph snapshot before clearing; write snapshot pointer to `clears.jsonl`
+- [ ] **CLEAR-06**: Daemon waits up to 90s if a tool is in-flight before executing clear (queues on PostToolUse)
+- [ ] **CLEAR-09**: Clear ritual queues if triggered mid-tool-call; fires on PostToolUse
+- [ ] **CLEAR-10**: Fallback: if clear conditions aren't met within 90s, surfaces warning in HUD with manual `/clear` prompt
+- [ ] **CLEAR-11**: Clear failure shows red banner in HUD with manual `/clear` prompt
+- [ ] **CLEAR-12**: Each clear event logged to `clears.jsonl` with: session_id, timestamp, trigger reason, graph-snapshot pointer
 
-### Context Management (AST Pruning)
+### Auto-Clear UX
 
-- [ ] **AST-01**: Daemon parses code files read into context using tree-sitter grammars
-- [ ] **AST-02**: Daemon identifies AST nodes touched by current phase (functions/classes being modified + immediate callers/callees)
-- [ ] **AST-03**: Daemon collapses untouched sibling nodes into signature-only summaries
-- [ ] **AST-04**: Daemon re-expands collapsed nodes when Claude re-references them
-- [ ] **AST-05**: AST pruning achieves 30–50% compression on code-heavy sessions without breaking code semantics
+- [ ] **CLEAR-UX-01**: When phase boundary detected, HUD shows countdown: "Phase N complete → clearing in 5s [Enter to clear now / Esc to cancel]"
+- [ ] **CLEAR-UX-02**: Pressing Enter clears immediately; pressing Esc cancels the clear and logs `user_cancelled` to `clears.jsonl`
+- [ ] **CLEAR-UX-03**: After successful clear, HUD shows: "Session cleared — Phase N artifacts saved to memory graph"
 
 ### Skill
 
@@ -80,6 +93,7 @@
 - [ ] **DIST-03**: `cargo install vibe-copilot` supported
 - [ ] **DIST-04**: MCP server registration requires one line added to `~/.claude/settings.json` (documented in README)
 - [ ] **DIST-05**: Source MIT-licensed on GitHub with contribution guide
+- [ ] **DIST-06**: First-run check: if GSD not detected (no `.planning/` and no `~/.claude/get-shit-done/`), display setup guide before starting
 
 ## v2 Requirements
 
@@ -90,23 +104,28 @@
 
 ### Predictive Intelligence
 
-- **PRED-01**: Predictive compaction: learn per-user burn patterns from session history; show "at this burn rate you'll hit 90% in 12 minutes" projection
-- **PRED-02**: Pre-emptive compact suggestion with user-configurable threshold
+- **PRED-01**: Predictive clear suggestion: learn per-user burn patterns from session history; show "at this burn rate you'll hit 90% in 12 minutes" projection
+- **PRED-02**: Pre-emptive clear suggestion with user-configurable threshold
 
-### Cross-Session Memory
+## v3 Requirements
 
-- **MEM-01**: Cross-session graph of files/skills/MCP tools touched across past sessions
-- **MEM-02**: Click a graph node to resume that thread in a new CC session
+### Cross-Project Memory
+
+- **MEM-X-01**: Cross-project memory graph: aggregate artifact graph across all GSD projects on the machine
+- **MEM-X-02**: Click a graph node to resume that thread in a new CC session (inject SUMMARY.md content as session context)
 
 ## Out of Scope
 
 | Feature | Reason |
 |---------|--------|
+| AST-aware context pruning | Removed — redundant under auto-clear model; GSD `/clear` is the context management primitive at phase boundaries |
+| Mid-phase compaction at 50% context | Removed — COMP-03 deleted; GSD workflow handles context via phase-boundary clears |
+| Templated `/compact` | Removed — COMP-08 deleted; replaced by `/clear` with countdown UX |
 | Text-to-speech alerts | Interruption cost too high; in-window flash + sound is maximally restrained |
 | CC plugin registry packaging | Plugin API still maturing; revisit post-stabilization |
 | Mobile companion app | Desktop-first; mobile adds distribution complexity without CC use case |
-| Team/cloud sync | Data locality is a design constraint; all session data stays local |
-| Mandarin/translation compression | BPE tokenizer inflates CJK; AST pruning is the real win (see PRD Appendix A) |
+| Team/cloud sync | Data locality is a design constraint; all data stays local |
+| Mandarin/translation compression | Was part of AST pruning rationale; entire pruning track removed |
 | Transcript viewer / prompt editing | Scope creep; not core to HUD value |
 | Gamification (streaks, badges) | Anti-feature; patronizing to power users |
 | Multi-agent team support | v2+ at earliest |
@@ -115,6 +134,7 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| GSD-01 | Phase 4 | Pending |
 | DAEM-01 | Phase 1 | Complete |
 | DAEM-02 | Phase 1 | Pending |
 | DAEM-03 | Phase 1 | Pending |
@@ -136,51 +156,53 @@
 | HUD-04 | Phase 3 | Pending |
 | HUD-05 | Phase 3 | Pending |
 | HUD-06 | Phase 3 | Pending |
+| MEM-01 | Phase 4 | Pending |
+| MEM-02 | Phase 4 | Pending |
+| MEM-03 | Phase 4 | Pending |
+| MEM-04 | Phase 4 | Pending |
+| VIZ-01 | Phase 3 | Pending |
+| VIZ-02 | Phase 3 | Pending |
+| VIZ-03 | Phase 3 | Pending |
 | ALRT-01 | Phase 3 | Pending |
 | ALRT-02 | Phase 3 | Pending |
 | ALRT-03 | Phase 3 | Pending |
 | ALRT-04 | Phase 3 | Pending |
 | ALRT-05 | Phase 3 | Pending |
 | ALRT-06 | Phase 3 | Pending |
-| COMP-01 | Phase 4 | Pending |
-| COMP-02 | Phase 4 | Pending |
-| COMP-03 | Phase 4 | Pending |
-| COMP-04 | Phase 4 | Pending |
-| COMP-05 | Phase 4 | Pending |
-| COMP-06 | Phase 4 | Pending |
-| COMP-07 | Phase 4 | Pending |
-| COMP-08 | Phase 4 | Pending |
-| COMP-09 | Phase 4 | Pending |
-| COMP-10 | Phase 4 | Pending |
-| COMP-11 | Phase 4 | Pending |
-| COMP-12 | Phase 4 | Pending |
-| AST-01 | Phase 5 | Pending |
-| AST-02 | Phase 5 | Pending |
-| AST-03 | Phase 5 | Pending |
-| AST-04 | Phase 5 | Pending |
-| AST-05 | Phase 5 | Pending |
+| CLEAR-01 | Phase 4 | Pending |
+| CLEAR-02 | Phase 4 | Pending |
+| CLEAR-04 | Phase 4 | Pending |
+| CLEAR-05 | Phase 4 | Pending |
+| CLEAR-06 | Phase 4 | Pending |
+| CLEAR-09 | Phase 4 | Pending |
+| CLEAR-10 | Phase 4 | Pending |
+| CLEAR-11 | Phase 4 | Pending |
+| CLEAR-12 | Phase 4 | Pending |
+| CLEAR-UX-01 | Phase 4 | Pending |
+| CLEAR-UX-02 | Phase 4 | Pending |
+| CLEAR-UX-03 | Phase 4 | Pending |
 | SKIL-01 | Phase 2 | Complete |
 | SKIL-02 | Phase 2 | Complete |
 | SKIL-03 | Phase 2 | Complete |
-| DIST-01 | Phase 6 | Pending |
-| DIST-02 | Phase 6 | Pending |
-| DIST-03 | Phase 6 | Pending |
-| DIST-04 | Phase 6 | Pending |
-| DIST-05 | Phase 6 | Pending |
+| DIST-01 | Phase 5 | Pending |
+| DIST-02 | Phase 5 | Pending |
+| DIST-03 | Phase 5 | Pending |
+| DIST-04 | Phase 5 | Pending |
+| DIST-05 | Phase 5 | Pending |
+| DIST-06 | Phase 5 | Pending |
 
 **Coverage:**
-- v1 requirements: 52 total (DAEM 7 + METR 8 + HUD 6 + ALRT 6 + COMP 12 + AST 5 + SKIL 3 + DIST 5)
-- Mapped to phases: 52
+- v1 requirements: 55 total (GSD 1 + DAEM 7 + METR 8 + HUD 6 + MEM 4 + VIZ 3 + ALRT 6 + CLEAR 12 + SKIL 3 + DIST 6)
+- Mapped to phases: 55
 - Unmapped: 0 ✓
 
 **Per-phase counts:**
 - Phase 1 (Daemon Foundation): 11 requirements
 - Phase 2 (MCP + Skill): 5 requirements
-- Phase 3 (Tauri HUD + Alerts): 13 requirements
-- Phase 4 (Compact Orchestrator): 13 requirements
-- Phase 5 (AST Pruning): 5 requirements
-- Phase 6 (Distribution): 5 requirements
+- Phase 3 (Tauri HUD + Memory Graph): 15 requirements (HUD-01..06, METR-05, VIZ-01..03, ALRT-01..06 minus ALRT-03 semantics changed to info-only)
+- Phase 4 (Clear Orchestrator): 18 requirements (GSD-01, DAEM-07, MEM-01..04, CLEAR-01..12, CLEAR-UX-01..03)
+- Phase 5 (Distribution): 6 requirements
 
 ---
 *Requirements defined: 2026-04-19*
-*Last updated: 2026-04-19 after roadmap creation — coverage count corrected to 52*
+*Pivoted: 2026-04-22 — removed COMP-03, COMP-08, AST-01..05; renamed COMP-* → CLEAR-*; added MEM-01..04, VIZ-01..03, GSD-01, CLEAR-UX-01..03, DIST-06; moved MEM-01/02 from v2 → v1 (per-project scope); Phase 5 deleted (renumbered Distribution → Phase 5)*

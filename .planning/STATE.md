@@ -2,52 +2,52 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Completed 02-04-PLAN.md — Phase 2 complete, human checkpoint approved
-last_updated: "2026-04-23T00:12:01.417Z"
-last_activity: 2026-04-21 — Wave 4 complete (dump CLI + e2e integration tests)
+status: in_progress
+stopped_at: Phase 2 complete + pivot applied — ready for Phase 3
+last_updated: "2026-04-22T22:00:00.000Z"
+last_activity: 2026-04-22 — Phase 2 complete + GSD extension pivot applied
 progress:
-  total_phases: 6
+  total_phases: 5
   completed_phases: 2
   total_plans: 9
   completed_plans: 9
-  percent: 16
+  percent: 40
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-04-19)
+See: .planning/PROJECT.md (updated 2026-04-22)
 
-**Core value:** A CC power user glances at the HUD and trusts the tool to auto-compact cleanly at the next phase boundary — never losing state mid-implementation.
-**Current focus:** Phase 1 — Daemon Foundation
+**Core value:** A GSD user finishes a phase, sees the countdown, the session clears cleanly, and the HUD shows the graph of decisions and summaries that carried forward.
+**Current focus:** Phase 3 — Tauri HUD + Memory Graph
 
 ## Current Position
 
-Phase: 1 of 6 (Daemon Foundation) — COMPLETE
-Plan: 4 of 4 in current phase (all done)
-Status: Phase 1 complete — ready for Phase 2 (MCP Server)
-Last activity: 2026-04-21 — Wave 4 complete (dump CLI + e2e integration tests)
+Phase: 2 of 5 (MCP Server + vibe-phase Skill) — COMPLETE
+Status: Phase 2 complete — ready for Phase 3 (Tauri HUD + Memory Graph)
+Last activity: 2026-04-22 — Phase 2 complete + pivot applied (GSD extension reframe)
 
-Progress: [██░░░░░░░░] 16% (Phase 1 complete)
+Progress: [████░░░░░░] 40% (Phases 1–2 complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 0
+- Total plans completed: 9
 - Average duration: n/a
-- Total execution time: 0.0 hours
+- Total execution time: n/a
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| - | - | - | - |
+| Phase 1 | 4/4 | - | - |
+| Phase 2 | 5/5 | - | - |
 
 **Recent Trend:**
-- Last 5 plans: none yet
-- Trend: n/a
+- Last 5 plans: phases 1–2 complete
+- Trend: on track
 
 *Updated after each plan completion*
 | Phase 01-daemon-foundation P01 | 20 | 2 tasks | 23 files |
@@ -64,10 +64,18 @@ Progress: [██░░░░░░░░] 16% (Phase 1 complete)
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- **[Pivot 2026-04-22]**: Reframed vibe-copilot from standalone CC companion → GSD extension. 8 decisions locked:
+  1. **Auto-clear over auto-compact** — GSD manages context at phase boundaries; mid-phase compaction is redundant under GSD workflow. COMP-03/COMP-08 deleted.
+  2. **GSD hard dependency** — Daemon exits on startup if `.planning/` absent. Prevents silent degraded-mode footgun.
+  3. **Auto-clear UX: countdown confirmation** — "Clearing in 5s [Enter / Esc]". User always has escape window.
+  4. **Memory graph v1: per-project only** — Reads `.planning/phases/*/` artifacts. Cross-project deferred to v3.
+  5. **Phase 5 (AST pruning) deleted** — Redundant under auto-clear model. Phase 6 renumbered → Phase 5.
+  6. **Phase 3 reshaped** — Now includes memory graph panel (VIZ-01..03) + `.md` artifact browser alongside existing HUD-01..06.
+  7. **Phase 4 renamed "Clear Orchestrator"** — COMP-* → CLEAR-*; adds `.planning/` file-watcher + MEM-01..04 + CLEAR-UX-01..03.
+  8. **Keep project name `vibe-copilot`** — No crate rename; README reframes positioning.
 - Architecture: MCP + hooks hybrid — only approach enabling Claude to actively signal phase boundaries
 - Stack: Rust daemon + Tauri v2 HUD — performance, cross-platform binary distribution, menubar access
-- Phase detection: MCP `phase_complete` primary, `"Phase N complete"` heuristic fallback
-- Pruning: AST-aware over Mandarin compression — BPE tokenizer inflates CJK; AST targets the real problem
+- Phase detection: MCP `phase_complete` primary, `.planning/VERIFICATION.md` file-watcher secondary (replaces heuristic fallback)
 - Multi-session: per-session HUD processes in v1; aggregate view deferred to v2
 - [Phase 01-daemon-foundation]: interprocess v2 requires tokio prelude import for Stream::connect — use interprocess::local_socket::tokio::prelude::* not root prelude
 - [Phase 01-daemon-foundation]: DaemonRequest includes StatusBridge variant for vibe-cli status-bridge command (Wave 3 wire protocol)
@@ -91,6 +99,8 @@ Recent decisions affecting current work:
 - [Phase 02-mcp-server-vibe-phase-skill]: CARGO_BIN_EXE_* cross-package: only set for current package binaries; use CARGO_MANIFEST_DIR fallback for external binary paths in e2e tests
 - [Phase 02-mcp-server-vibe-phase-skill]: Box<DaemonResponse::Snapshot(Box<SessionSnapshot>)> wraps snapshot to keep enum variant size balanced — all construction sites updated
 - [Phase 02-mcp-server-vibe-phase-skill]: dump_shows_current_phase test maintains single framed connection across RegisterMcpClient and PhaseStart — separate connections lose session routing context
+- [Deferred — Phase 4]: `request_compact` MCP tool rename to `request_clear` deferred — renaming breaks wire protocol; deprecation path to be handled in Phase 4 alongside clear-orchestrator rework
+- [Deferred — Phase 4]: SKILL.md copy update (mentions "compact" in examples) — cosmetic; update in Phase 4
 
 ### Pending Todos
 
@@ -98,13 +108,19 @@ None yet.
 
 ### Blockers/Concerns
 
-- **Phase 4 pre-work:** Live test required before FSM is architected — does `additionalContext` injection cause Claude to execute `/compact`, or does it render as plain text? Answer determines the FSM design. Have fallback (HUD prompts user manually) ready.
+**Phase 3 Pre-Work** (live CC smoke tests required before Phase 3 planning is finalized):
+
+1. **SKIL-01/02: Unprompted skill invocation** — Install `skills/vibe-phase/SKILL.md` + `claude mcp add` + run live CC session. Confirm Claude calls `phase_start`/`phase_complete` without being asked. Defined in `02-VERIFICATION.md § pre_work_for_phase_03`.
+2. **DAEM-04: Real MCP latency** — Run `request_compact` and `session_state` through live CC (not test harness). Confirm both return in < 60s.
+3. **METR-08: `[vibe] current phase:` in `--dump`** — Run `phase_start` in live CC session, run `vibe-cli --dump`, confirm stderr line appears within 500ms.
+
+**Standing concerns:**
 - **Phase 3 overlay mode:** Transparent window is known broken in Tauri bundled macOS DMG (tauri#13415). Must test in production DMG, not dev mode. Fallback: frameless opaque window with vibrancy blur.
-- **Phase 6 signing:** Start Apple Developer Program enrollment during Phase 3 — processing takes days.
-- **Phase 1 IPC choice:** Use `interprocess 2.4.2` from day one for Windows compatibility; UDS is macOS/Linux-only.
+- **Phase 5 signing:** Start Apple Developer Program enrollment during Phase 3 — processing takes days.
+- **IPC choice:** `interprocess 2.4.2` used for Windows compatibility; UDS is macOS/Linux-only (acceptable for v1 target users, documented in README).
 
 ## Session Continuity
 
-Last session: 2026-04-22T21:55:00.836Z
-Stopped at: Completed 02-04-PLAN.md — Phase 2 complete, human checkpoint approved
+Last session: 2026-04-22
+Stopped at: Phase 2 complete + pivot applied — ready for Phase 3
 Resume file: None
