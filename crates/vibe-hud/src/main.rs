@@ -51,6 +51,7 @@ fn main() {
             commands::build_graph,
             commands::read_artifact_file,
             commands::update_tray_pct,
+            commands::get_planning_dir,
         ])
         .run(tauri::generate_context!())
         .expect("error running vibe-hud");

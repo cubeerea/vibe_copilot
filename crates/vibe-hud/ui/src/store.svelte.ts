@@ -1,4 +1,5 @@
 import type { SessionSnapshot } from './types';
+import { LazyStore } from '@tauri-apps/plugin-store';
 
 // Global reactive snapshot — updated by Channel API (Plan 02)
 export let snapshot = $state<SessionSnapshot | null>(null);
@@ -21,3 +22,15 @@ export const weeklyAlertLevel = $derived(
 );
 
 export const contextInfoBadge = $derived(contextPct >= 50);
+
+// ALRT-05: Mute state — persisted to store
+export let muted = $state(false);
+
+const _store = new LazyStore('settings.json');
+_store.get<boolean>('muted').then((v) => { if (v !== null) muted = v; });
+
+export async function setMuted(value: boolean): Promise<void> {
+  muted = value;
+  await _store.set('muted', value);
+  await _store.save();
+}

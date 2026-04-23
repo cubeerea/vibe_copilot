@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { LazyStore } from '@tauri-apps/plugin-store';
-  import { snapshot, sessionPct, weeklyPct, contextPct, tokensPm, costUsd, contextInfoBadge } from './store.svelte';
+  import { snapshot, sessionPct, weeklyPct, contextPct, tokensPm, costUsd, contextInfoBadge, weeklyAlertLevel } from './store.svelte';
   import SessionBar from './panels/SessionBar.svelte';
   import WeeklyBar from './panels/WeeklyBar.svelte';
   import ContextBar from './panels/ContextBar.svelte';
@@ -28,7 +28,7 @@
 
 <div class="dashboard">
   <SessionBar pct={sessionPct} />
-  <WeeklyBar pct={weeklyPct} />
+  <WeeklyBar pct={weeklyPct} alertLevel={weeklyAlertLevel} />
   <ContextBar pct={contextPct} {contextInfoBadge} />
   <Sparkline values={tokensHistory} label="Tokens/min" />
   <PhaseLabel
