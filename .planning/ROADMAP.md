@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Daemon Foundation** - Hook receiver, JSONL tailer, metrics aggregator, UDS socket — the plumbing everything depends on
 - [x] **Phase 2: MCP Server + vibe-phase Skill** - Expose phase tools over MCP and teach Claude to signal phase boundaries
-- [ ] **Phase 3: Tauri HUD + Memory Graph** - Menubar, sidebar, and overlay modes; every dashboard panel; full alert system; memory graph panel with phase-flow visualization and `.md` artifact browser
+- [x] **Phase 3: Tauri HUD + Memory Graph** - Menubar, sidebar, and overlay modes; every dashboard panel; full alert system; memory graph panel with phase-flow visualization and `.md` artifact browser (completed 2026-04-23)
 - [ ] **Phase 4: Clear Orchestrator** - Phase boundary detection via `.planning/` file-watcher, countdown confirmation UX, auto-clear ritual, memory graph ingest, `clears.jsonl` audit log
 - [ ] **Phase 5: Distribution** - Signed binaries, Homebrew tap, cargo install, first-run GSD detection, README + skill packaging
 
@@ -115,7 +115,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Daemon Foundation | 4/4 | Complete | 2026-04-21 |
 | 2. MCP Server + vibe-phase Skill | 5/5 | Complete | 2026-04-22 |
-| 3. Tauri HUD + Memory Graph | 6/7 | In Progress|  |
+| 3. Tauri HUD + Memory Graph | 7/7 | Complete   | 2026-04-23 |
 | 4. Clear Orchestrator | 0/TBD | Not started | - |
 | 5. Distribution | 0/TBD | Not started | - |
 
