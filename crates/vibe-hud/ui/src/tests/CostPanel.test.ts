@@ -1,13 +1,20 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { render } from '@testing-library/svelte';
+import CostPanel from '../panels/CostPanel.svelte';
 
 describe('CostPanel', () => {
-  it('is hidden when api_mode is false (HUD-05)', () => {
-    expect.fail('TODO: implement in Plan 04');
+  it('is not rendered when visible is false (HUD-05)', () => {
+    const { container } = render(CostPanel, { props: { costUsd: 1.23, visible: false } });
+    expect(container.querySelector('.cost-panel')).toBeNull();
   });
-  it('shows running $ total when api_mode is true (HUD-05)', () => {
-    expect.fail('TODO: implement in Plan 04');
+
+  it('shows formatted cost when visible (HUD-05)', () => {
+    const { getByText } = render(CostPanel, { props: { costUsd: 1.23, visible: true } });
+    expect(getByText('$1.23')).toBeTruthy();
   });
-  it('persists cost alert threshold to store (ALRT-06)', () => {
-    expect.fail('TODO: implement in Plan 05');
+
+  it('shows $0.00 when cost_usd is null (HUD-05)', () => {
+    const { getByText } = render(CostPanel, { props: { costUsd: null, visible: true } });
+    expect(getByText('$0.00')).toBeTruthy();
   });
 });
