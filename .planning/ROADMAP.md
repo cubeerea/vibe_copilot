@@ -69,7 +69,16 @@ Plans:
   4. A user with `api_mode=true` in config sees a running $ total and per-hour burn-rate panel, and can configure $-based alert thresholds; non-API-mode users never see these controls
   5. The user can mute sound alerts per-session without losing visual alerts
   6. The HUD shows a memory graph panel: a phase-flow diagram where phases are clusters, `.md` artifact files are nodes, and clicking a node opens the file content in an inline viewer; the current active phase is highlighted
-**Plans**: TBD
+**Plans**: 7 plans
+
+Plans:
+- [ ] 03-00-PLAN.md — Wave 0: vibe-hud Tauri crate scaffold + all Vitest test stubs (Nyquist) + pricing::cost_usd in vibe-core
+- [ ] 03-01-PLAN.md — Wave 1: DaemonClient UDS + subscribe_metrics Channel command + system tray + main.rs Tauri builder
+- [ ] 03-02-PLAN.md — Wave 2a: Three display modes (sidebar/overlay/menubar) + set_display_mode command + store persistence
+- [ ] 03-03-PLAN.md — Wave 2b: Dashboard panels (7 panels) + CostPanel — Svelte 5 components + Dashboard.test.ts + CostPanel.test.ts
+- [ ] 03-04-PLAN.md — Wave 3a: Alert system (CSS animations + Web Audio chimes + mute + cost thresholds) + alerts/audio/ContextBar tests
+- [ ] 03-05-PLAN.md — Wave 3b: Memory graph panel (Svelte Flow + build_graph + read_artifact_file) + MemoryGraph tests
+- [ ] 03-06-PLAN.md — Wave 4: Integration wiring + full test suite green + human verification checkpoint (production DMG)
 
 ### Phase 4: Clear Orchestrator
 **Goal**: The daemon detects GSD phase boundaries by watching `.planning/` for file writes, presents a countdown confirmation to the user, auto-clears the CC session, takes a memory graph snapshot, and logs every clear event to `clears.jsonl`.
@@ -106,7 +115,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Daemon Foundation | 4/4 | Complete | 2026-04-21 |
 | 2. MCP Server + vibe-phase Skill | 5/5 | Complete | 2026-04-22 |
-| 3. Tauri HUD + Memory Graph | 0/TBD | Not started | - |
+| 3. Tauri HUD + Memory Graph | 0/7 | Not started | - |
 | 4. Clear Orchestrator | 0/TBD | Not started | - |
 | 5. Distribution | 0/TBD | Not started | - |
 
@@ -117,3 +126,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 *Coverage: 55/55 v1 requirements mapped*
 *Phase 1 plans created: 2026-04-21*
 *Phase 2 plans created: 2026-04-21*
+*Phase 3 plans created: 2026-04-22*
