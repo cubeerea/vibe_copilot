@@ -9,6 +9,7 @@
   import PhaseLabel from './panels/PhaseLabel.svelte';
   import ToolInFlight from './panels/ToolInFlight.svelte';
   import CostPanel from './panels/CostPanel.svelte';
+  import MemoryGraph from './graph/MemoryGraph.svelte';
 
   let apiMode = $state(false);
   let tokensHistory = $state<number[]>([]);
@@ -37,6 +38,7 @@
   />
   <ToolInFlight tool={snapshot?.metrics.active_tool ?? null} />
   <CostPanel costUsd={costUsd} visible={apiMode} />
+  <MemoryGraph />
 </div>
 
 <style>
