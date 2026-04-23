@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 03-tauri-hud-memory-graph 03-05-PLAN.md
-last_updated: "2026-04-23T07:46:30.015Z"
+stopped_at: Completed 03-tauri-hud-memory-graph 03-04-PLAN.md
+last_updated: "2026-04-23T07:47:38.888Z"
 last_activity: 2026-04-22 — Phase 2 complete + pivot applied (GSD extension reframe)
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 16
-  completed_plans: 14
+  completed_plans: 15
   percent: 40
 ---
 
@@ -61,6 +61,7 @@ Progress: [████░░░░░░] 40% (Phases 1–2 complete)
 | Phase 03-tauri-hud-memory-graph P02 | 8 | 2 tasks | 3 files |
 | Phase 03-tauri-hud-memory-graph PP03 | 90 | 1 tasks | 14 files |
 | Phase 03-tauri-hud-memory-graph P05 | 3 | 2 tasks | 9 files |
+| Phase 03-tauri-hud-memory-graph P04 | 6 | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -118,6 +119,9 @@ Recent decisions affecting current work:
 - [Phase 03-tauri-hud-memory-graph]: CostPanel uses {#if visible} conditional render (not CSS display:none) so DOM absence assertions work in tests
 - [Phase 03-tauri-hud-memory-graph]: get_planning_dir uses VIBE_PLANNING_DIR env var first then walk-up CWD strategy — never raw CWD join (macOS app bundle sets CWD to /)
 - [Phase 03-tauri-hud-memory-graph]: build_graph returns empty nodes/edges for nonexistent planning dir (safe default, not Err) — frontend renders empty graph gracefully
+- [Phase 03-tauri-hud-memory-graph]: resetAudioContext() exported from audio.ts for test singleton isolation — simpler than vi.resetModules() + re-import pattern
+- [Phase 03-tauri-hud-memory-graph]: LazyStore mocked in component tests via vi.mock('@tauri-apps/plugin-store') to prevent Tauri IPC errors in jsdom
+- [Phase 03-tauri-hud-memory-graph]: ALRT-06 cost alert thresholds implemented as number inputs in CostPanel, persisted on change event to settings.json
 
 ### Pending Todos
 
@@ -138,6 +142,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-23T07:46:30.012Z
-Stopped at: Completed 03-tauri-hud-memory-graph 03-05-PLAN.md
+Last session: 2026-04-23T07:47:38.885Z
+Stopped at: Completed 03-tauri-hud-memory-graph 03-04-PLAN.md
 Resume file: None
