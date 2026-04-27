@@ -1,7 +1,7 @@
 //! System tray setup and label update for vibe-hud.
 
 use tauri::{
-    tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent},
+    tray::{MouseButton, TrayIcon, TrayIconBuilder, TrayIconEvent},
     AppHandle, Manager,
 };
 
@@ -18,13 +18,16 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<TrayIcon> {
             "no default window icon configured",
         )))?;
 
-    TrayIconBuilder::new()
+    TrayIconBuilder::with_id("main")
         .icon(icon)
         .tooltip("–")
+        .show_menu_on_left_click(false)
         .on_tray_icon_event(|tray, event| {
+            // Forward every event to the positioner so TrayCenter is always safe to call.
+            tauri_plugin_positioner::on_tray_event(tray.app_handle(), &event);
+
             if let TrayIconEvent::Click {
                 button: MouseButton::Left,
-                button_state: MouseButtonState::Up,
                 ..
             } = event
             {
@@ -33,6 +36,7 @@ pub fn build_tray(app: &AppHandle) -> tauri::Result<TrayIcon> {
                     if win.is_visible().unwrap_or(false) {
                         let _ = win.hide();
                     } else {
+                        crate::window_modes::position_at_tray(&win);
                         let _ = win.show();
                         let _ = win.set_focus();
                     }

@@ -10,14 +10,19 @@ vi.mock('@tauri-apps/plugin-store', () => ({
 
 // Mock store.svelte.ts — Vitest cannot run Svelte 5 runes in JSDOM without svelte plugin
 vi.mock('../store.svelte', () => ({
-  snapshot: null,
-  sessionPct: 75,
-  weeklyPct: 30,
-  contextPct: 45,
-  tokensPm: 500,
-  costUsd: null,
-  currentPhaseId: null,
-  contextInfoBadge: false,
+  appStore: {
+    snapshot: null,
+    sessionPct: 75,
+    weeklyPct: 30,
+    contextPct: 45,
+    tokensPm: 500,
+    costUsd: null,
+    currentPhaseId: null,
+    contextInfoBadge: false,
+    alertLevel: 'normal',
+    weeklyAlertLevel: 'normal',
+    muted: false,
+  },
 }));
 
 import SessionBar from '../panels/SessionBar.svelte';

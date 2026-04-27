@@ -31,7 +31,6 @@ async fn main() {
 }
 
 async fn run() -> anyhow::Result<()> {
-    // 1. Read stdin (hook payload from CC)
     let mut input = String::new();
     tokio::time::timeout(
         std::time::Duration::from_millis(100),
@@ -40,14 +39,6 @@ async fn run() -> anyhow::Result<()> {
     .await
     .map_err(|_| anyhow::anyhow!("stdin read timed out"))??;
 
-    // 2. Parse as generic JSON first to extract session_id for error context
-    let raw: serde_json::Value = serde_json::from_str(&input)?;
-    let _sid = raw
-        .get("session_id")
-        .and_then(|v| v.as_str())
-        .unwrap_or("unknown");
-
-    // 3. Connect to daemon socket and send (Wave 2 wires the real impl)
     send_to_daemon(&input).await
 }
 
@@ -76,8 +67,12 @@ async fn send_to_daemon(payload_json: &str) -> anyhow::Result<()> {
 
 fn daemon_socket_path() -> anyhow::Result<interprocess::local_socket::Name<'static>> {
     use interprocess::local_socket::{GenericFilePath, ToFsName};
-    let dirs = directories::UserDirs::new()
-        .ok_or_else(|| anyhow::anyhow!("cannot determine home directory"))?;
-    let path = dirs.home_dir().join(".vibe-copilot/daemon.sock");
+    let path = if let Ok(p) = std::env::var("VIBE_SOCKET_PATH") {
+        std::path::PathBuf::from(p)
+    } else {
+        let dirs = directories::UserDirs::new()
+            .ok_or_else(|| anyhow::anyhow!("cannot determine home directory"))?;
+        dirs.home_dir().join(".vibe-copilot/daemon.sock")
+    };
     Ok(path.to_fs_name::<GenericFilePath>()?.into_owned())
 }

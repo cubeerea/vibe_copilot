@@ -1,7 +1,8 @@
 use tauri_plugin_positioner::{Position, WindowExt};
 
-/// Menubar mode: compact popup, anchored near tray icon, no decoration.
-/// This is the default mode. Window snaps back to a small size.
+/// Menubar mode: compact popup, no decoration.
+/// Does NOT position near tray — call `position_at_tray` separately after the
+/// tray event is forwarded to the positioner (otherwise panics at startup).
 pub fn apply_menubar(window: &tauri::WebviewWindow) -> tauri::Result<()> {
     window.set_decorations(false)?;
     window.set_always_on_top(false)?;
@@ -10,9 +11,13 @@ pub fn apply_menubar(window: &tauri::WebviewWindow) -> tauri::Result<()> {
         width: 360.0,
         height: 480.0,
     }))?;
-    // Menubar: position near tray icon
-    window.move_window(Position::TrayCenter)?;
     Ok(())
+}
+
+/// Move window to just below the tray icon. Only safe to call after the
+/// positioner has seen at least one tray event via `on_tray_event`.
+pub fn position_at_tray(window: &tauri::WebviewWindow) {
+    let _ = window.move_window(Position::TrayCenter);
 }
 
 /// Sidebar mode: tall panel snapped to left screen edge, persistent.
@@ -62,11 +67,3 @@ pub fn apply_overlay(window: &tauri::WebviewWindow) -> tauri::Result<()> {
     Ok(())
 }
 
-/// Called by alert system to make overlay interactive (opaque on alert).
-pub fn set_overlay_interactive(
-    window: &tauri::WebviewWindow,
-    interactive: bool,
-) -> tauri::Result<()> {
-    window.set_ignore_cursor_events(!interactive)?;
-    Ok(())
-}

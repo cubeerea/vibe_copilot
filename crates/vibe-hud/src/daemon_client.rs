@@ -42,23 +42,6 @@ impl DaemonClient {
         }
     }
 
-    /// Query the daemon for the most-recently-active session ID.
-    ///
-    /// Sends `GetSnapshot` and extracts the `session_id` from the first
-    /// `Snapshot` response. Returns an error if the daemon has no active session.
-    pub async fn get_or_latest_session(&mut self) -> anyhow::Result<uuid::Uuid> {
-        self.send(DaemonRequest::GetSnapshot).await?;
-        match self.recv().await? {
-            DaemonResponse::Snapshot(snap) => Ok(snap.session_id),
-            DaemonResponse::Error { message } => {
-                Err(anyhow::anyhow!("daemon error: {}", message))
-            }
-            other => Err(anyhow::anyhow!(
-                "unexpected response to GetSnapshot: {:?}",
-                other
-            )),
-        }
-    }
 }
 
 /// Returns the interprocess `Name` for the daemon socket.

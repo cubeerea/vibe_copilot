@@ -12,7 +12,6 @@ path = "src/main.rs"
 rmcp = { workspace = true }
 schemars = { workspace = true }
 vibe-ipc = { workspace = true }
-vibe-core = { workspace = true }
 vibe-daemon = { workspace = true }
 tokio = { workspace = true }
 tokio-util = { workspace = true }

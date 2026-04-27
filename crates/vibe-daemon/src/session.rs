@@ -7,6 +7,15 @@ use tokio::sync::{mpsc, oneshot};
 use vibe_core::{ActiveTool, Metrics, SessionId, SessionSnapshot, SnapshotCounters, TokenSample};
 use vibe_ipc::{HookPayload, HookSpecific};
 
+use crate::metrics::{compute_tokens_per_min, evict_old_samples};
+
+fn now_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64
+}
+
 /// Events routed to a per-session actor from the ingress loop and JSONL tailer.
 pub enum SessionEvent {
     /// A hook payload received from CC via vibe-hook.
@@ -51,7 +60,6 @@ pub struct TranscriptUpdate {
     pub cache_creation_input_tokens: u32,
     pub cache_read_input_tokens: u32,
     pub context_window_size: u32,
-    pub stop_reason: Option<String>,
 }
 
 /// Status data from CC statusline JSON (used by Wave 3).
@@ -82,8 +90,6 @@ pub struct SessionState {
     /// METR-08: Current phase (set by PhaseStart MCP event).
     /// Mirrors metrics.current_phase_id — kept here for Phase 4 to read without snapshot overhead.
     pub current_phase_id: Option<String>,
-    /// METR-08: Phase description. Stored separately from metrics for Phase 4 access.
-    pub current_phase_description: Option<String>,
     /// Payload from the most recent PhaseComplete call (Phase 4 consumer reads this).
     pub last_phase_complete: Option<PhaseCompletePayload>,
     /// Pending compact request IDs (Phase 4 consumer drains this).
@@ -100,7 +106,6 @@ impl SessionState {
             metrics: Metrics::default(),
             counters: SnapshotCounters::default(),
             current_phase_id: None,
-            current_phase_description: None,
             last_phase_complete: None,
             pending_compacts: std::collections::VecDeque::new(),
         }
@@ -133,10 +138,7 @@ impl SessionState {
                 ..
             } => {
                 self.metrics.active_tool_calls += 1;
-                let started_at_ms = std::time::SystemTime::now()
-                    .duration_since(std::time::UNIX_EPOCH)
-                    .unwrap_or_default()
-                    .as_millis() as u64;
+                let started_at_ms = now_ms();
                 self.metrics.active_tool = Some(ActiveTool {
                     name: tool_name.clone(),
                     tool_use_id: tool_use_id.clone(),
@@ -213,20 +215,8 @@ impl SessionState {
             cache_creation: update.cache_creation_input_tokens,
             cache_read: update.cache_read_input_tokens,
         });
-        // Evict samples older than 60s
-        while self
-            .tokens_ring
-            .front()
-            .is_some_and(|s| update.t_ms.saturating_sub(s.t_ms) > 60_000)
-        {
-            self.tokens_ring.pop_front();
-        }
-        if self.tokens_ring.len() > 60 {
-            self.tokens_ring.pop_front();
-        }
-
-        // Compute tokens/min (METR-04): sum output tokens in ring
-        self.metrics.tokens_per_min = self.tokens_ring.iter().map(|s| s.output).sum();
+        evict_old_samples(&mut self.tokens_ring, update.t_ms, 60_000);
+        self.metrics.tokens_per_min = compute_tokens_per_min(&self.tokens_ring);
     }
 
     /// Apply a status poll update (Wave 3 populates this).
@@ -239,14 +229,8 @@ impl SessionState {
     }
 
     /// Handle PhaseStart MCP event (METR-08).
-    pub fn apply_phase_start(
-        &mut self,
-        phase_id: String,
-        description: String,
-        _expected_steps: u32,
-    ) {
+    pub fn apply_phase_start(&mut self, phase_id: String, description: String) {
         self.current_phase_id = Some(phase_id.clone());
-        self.current_phase_description = Some(description.clone());
         self.metrics.current_phase_id = Some(phase_id);
         self.metrics.current_phase_name = Some(description);
         tracing::info!(
@@ -283,10 +267,7 @@ impl SessionState {
     pub fn snapshot(&self) -> SessionSnapshot {
         SessionSnapshot {
             session_id: self.session_id,
-            t_ms: std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap_or_default()
-                .as_millis() as u64,
+            t_ms: now_ms(),
             model: self.model.clone(),
             transcript_path: self.transcript_path.clone(),
             metrics: self.metrics.clone(),
@@ -315,10 +296,10 @@ pub async fn session_actor(session_id: SessionId, mut rx: mpsc::Receiver<Session
             SessionEvent::PhaseStart {
                 phase_id,
                 description,
-                expected_steps,
+                expected_steps: _,
                 reply,
             } => {
-                state.apply_phase_start(phase_id, description, expected_steps);
+                state.apply_phase_start(phase_id, description);
                 let _ = reply.send(());
             }
             SessionEvent::PhaseComplete {
@@ -462,7 +443,6 @@ mod tests {
             cache_creation_input_tokens: 0,
             cache_read_input_tokens: 0,
             context_window_size: 200_000,
-            stop_reason: None,
         });
         // Synthetic turn must be ignored
         assert_eq!(state.counters.transcript_entries_parsed, 1); // counted
@@ -482,7 +462,6 @@ mod tests {
             cache_creation_input_tokens: 0,
             cache_read_input_tokens: 0,
             context_window_size: 200_000,
-            stop_reason: None,
         });
         // context_used = input(20000) + cache_create(0) + cache_read(0) = 20000
         // 20000 / 200000 = 10%
@@ -496,7 +475,6 @@ mod tests {
         state.apply_phase_start(
             "auth-jwt".to_string(),
             "Add JWT validation middleware".to_string(),
-            5,
         );
         assert_eq!(state.metrics.current_phase_id.as_deref(), Some("auth-jwt"));
         assert_eq!(
@@ -537,7 +515,7 @@ mod tests {
     fn get_snapshot_reflects_phase_state() {
         let sid = uuid::Uuid::new_v4();
         let mut state = SessionState::new(sid);
-        state.apply_phase_start("p1".to_string(), "Phase one".to_string(), 3);
+        state.apply_phase_start("p1".to_string(), "Phase one".to_string());
         let snap = state.snapshot();
         assert_eq!(snap.metrics.current_phase_id.as_deref(), Some("p1"));
     }

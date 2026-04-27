@@ -24,8 +24,7 @@
     edges = graph.edges;
   });
 
-  async function handleNodeClick(event: CustomEvent) {
-    const node = event.detail?.node;
+  async function handleNodeClick({ node }: { node: any; event: MouseEvent | TouchEvent }) {
     if (!node || node.type !== 'artifact') return;
     const path = node.data?.path;
     if (!path) return;
@@ -43,7 +42,7 @@
 <div class="memory-graph-panel">
   <div class="panel-header">Memory Graph</div>
   <div class="graph-container">
-    <SvelteFlow {nodes} {edges} {nodeTypes} on:nodeclick={handleNodeClick} fitView>
+    <SvelteFlow {nodes} {edges} {nodeTypes} onnodeclick={handleNodeClick} fitView>
       <Background />
     </SvelteFlow>
   </div>

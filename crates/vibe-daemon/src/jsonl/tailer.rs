@@ -145,7 +145,6 @@ impl JsonlTailer {
                 cache_creation_input_tokens: usage.cache_creation_input_tokens,
                 cache_read_input_tokens: usage.cache_read_input_tokens,
                 context_window_size,
-                stop_reason: message.stop_reason,
             };
 
             if let Some(sender) = self.registry.get(&session_id) {

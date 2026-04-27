@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { currentPhaseId } from '../store.svelte';
+  import { appStore } from '../store.svelte';
   let { data, id }: { data: { label: string; phaseId: string }; id: string } = $props();
-  const isActive = $derived(currentPhaseId !== null && data.phaseId.startsWith(currentPhaseId));
+  const isActive = $derived(appStore.currentPhaseId !== null && data.phaseId.startsWith(appStore.currentPhaseId));
 </script>
 <div class="phase-node" class:active={isActive}>
   <div class="phase-header">{data.label}</div>

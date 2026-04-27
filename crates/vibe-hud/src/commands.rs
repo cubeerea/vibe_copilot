@@ -261,17 +261,6 @@ mod tests {
     use super::*;
     use tempfile::TempDir;
 
-    #[test]
-    fn test_set_display_mode_stub() {
-        // Integration test requires a running Tauri app with the "hud" WebviewWindow.
-        // In a real integration test:
-        //   1. invoke set_display_mode("sidebar") → window snaps to left edge
-        //   2. invoke get_display_mode() → returns "sidebar"
-        //   3. invoke set_display_mode("unknown") → returns Err("Unknown display mode: unknown")
-        //   4. invoke set_display_mode("menubar") → get_display_mode() returns "menubar"
-        // Cannot be tested in unit context; verified manually in running app.
-    }
-
     #[tokio::test]
     async fn test_build_graph_empty_dir() {
         let tmp = TempDir::new().unwrap();

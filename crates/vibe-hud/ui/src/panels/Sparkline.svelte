@@ -1,11 +1,11 @@
 <script lang="ts">
-  import SparklineLib from 'sparkline-svelte';
+  import { Sparkline as SparklineLib } from 'sparkline-svelte';
   let { values, label }: { values: number[]; label: string } = $props();
 </script>
 
 <div class="panel sparkline">
   <div class="label">{label}</div>
-  <SparklineLib {values} />
+  <SparklineLib data={values} />
 </div>
 
 <style>
